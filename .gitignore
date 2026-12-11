@@ -8,3 +8,9 @@ node_modules/
 human_feedback/
 review-loop/
 data/
+
+# Agent Office files (machine-local, never committed)
+AGENTS.md
+CLAUDE.md
+.agents/
+.claude/
