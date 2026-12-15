@@ -747,7 +747,7 @@
                 <div class="progress" id="subtask-progress" hidden><i></i></div>
                 <div class="subtask-list" id="subtask-list"></div>
                 <form class="subtask-create-form" id="subtask-create-form">
-                  <input class="subtask-create-input" id="subtask-create-input" aria-label="New subtask title" placeholder="Add a subtask" autocomplete="off">
+                  <input class="subtask-create-input" id="subtask-create-input" aria-label="New subtask title" placeholder="Add a subtask" autocomplete="off" tabindex="-1">
                   <button class="subtask-create-button" id="subtask-create-button" type="submit" tabindex="-1">Add</button>
                 </form>
               </section>
@@ -1535,7 +1535,7 @@
     const KEY_MAP = {
       list: {
         Esc: "Back", 1: "Today", 2: "Upcoming", 3: "Priority", 4: "Inbox", 5: "Completed", "-": "Priority", "+": "Priority", Del: "Delete",
-        E: "Details", R: "Reorder", T: "Today", O: "Todoist", Enter: "Open details", S: "Subtask", D: "Date", G: "Go to", PageUp: "Page",
+        Tab: "Details", E: "Details", R: "Reorder", T: "Today", O: "Todoist", Enter: "Open details", S: "Subtask", D: "Date", G: "Go to", PageUp: "Page",
         Z: "Undo", C: "Clear date", B: "Sort", N: "New", M: "Move", "/": "Search", "↑": "Select", PageDown: "Page",
         Space: "Complete", "←": "Collapse", "↓": "Select", "→": "Expand"
       },
@@ -2704,6 +2704,7 @@
       document.getElementById("subtask-list").innerHTML = subtasks.map(item => item.id
         ? `<button class="subtask ${item.completed ? "done" : ""}" type="button" data-subtask="${escapeAttr(item.id)}" tabindex="-1"><span class="complete-button p${item.priority ?? 1}" data-complete-subtask="${escapeAttr(item.id)}" title="${item.completed ? "Reopen" : "Complete"}">${icon("check")}</span><span class="t">${escapeHtml(item.title)}</span>${item.due && item.due !== "No date" && !item.completed ? `<span class="due">${escapeHtml(item.due)}</span>` : ""}</button>`
         : `<div class="subtask plain ${item.completed ? "done" : ""}"><span class="bullet" aria-hidden="true">•</span><span class="t">${escapeHtml(item.title)}</span></div>`).join("");
+      document.getElementById("subtask-create-input").tabIndex = state.detailEditing && active ? 0 : -1;
     }
 
     function render() {
@@ -5502,6 +5503,10 @@
       }
       if (typing) {
         if (event.ctrlKey && event.key === "Enter" && target.matches("textarea, input")) { event.preventDefault(); saveDescription(); }
+        else if (state.detailEditing && event.key === "Tab" && event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && target.id === "detail-title-input") {
+          event.preventDefault();
+          document.getElementById("detail-pane").focus({ preventScroll: true });
+        }
         return;
       }
       if (event.ctrlKey || event.metaKey) {
@@ -5585,7 +5590,19 @@
         detailPane.focus({ preventScroll: true });
         return;
       }
+      if (state.detailEditing && event.key === "Tab" && event.shiftKey && !event.altKey) {
+        event.preventDefault();
+        leaveDetail();
+        return;
+      }
       if (state.detailEditing) return;
+      if (event.key === "Tab" && !event.shiftKey && !event.altKey) {
+        if (state.view !== "completed" && !state.selected.size && currentTask()) {
+          event.preventDefault();
+          enterDetail();
+        }
+        return;
+      }
       if (VIEW_KEYS[event.key] && !event.altKey) { event.preventDefault(); setView(VIEW_KEYS[event.key]); return; }
       if (event.key === "PageDown") { event.preventDefault(); moveSelectionByPage(1); return; }
       if (event.key === "PageUp") { event.preventDefault(); moveSelectionByPage(-1); return; }

@@ -194,6 +194,41 @@ try {
     await page.keyboard.press("Escape");
   });
 
+  await check("Tab from the list enters details on the pane instead of the subtask input", async () => {
+    await page.locator(".task-row.selected").focus();
+    await page.keyboard.press("Tab");
+    assert.equal(await page.locator("#detail-pane.editing").isVisible(), true);
+    assert.equal(await page.locator("#detail-pane").evaluate(element => document.activeElement === element), true);
+    // Single-letter detail shortcuts work right away without pressing Escape first.
+    await page.keyboard.press("d");
+    assert.equal(await page.locator("#due-backdrop").isVisible(), true);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator("#detail-pane").evaluate(element => document.activeElement === element), true);
+    // Subsequent Tabs step through Title -> Notes -> Add subtask, and Shift+Tab walks back to the list.
+    await page.keyboard.press("Tab");
+    assert.equal(await page.locator("#detail-title-input").evaluate(element => document.activeElement === element), true);
+    await page.keyboard.press("Tab");
+    assert.equal(await page.locator("#description-editor").evaluate(element => document.activeElement === element), true);
+    await page.keyboard.press("Tab");
+    assert.equal(await page.locator("#subtask-create-input").evaluate(element => document.activeElement === element), true);
+    await page.keyboard.press("Shift+Tab");
+    assert.equal(await page.locator("#description-editor").evaluate(element => document.activeElement === element), true);
+    await page.keyboard.press("Shift+Tab");
+    assert.equal(await page.locator("#detail-title-input").evaluate(element => document.activeElement === element), true);
+    await page.keyboard.press("Shift+Tab");
+    assert.equal(await page.locator("#detail-pane").evaluate(element => document.activeElement === element), true);
+    await page.keyboard.press("Shift+Tab");
+    assert.equal(await page.locator("#detail-pane.editing").isVisible(), false);
+    assert.equal(await page.locator(".task-row.selected").evaluate(element => document.activeElement === element), true);
+    // Clicking the subtask input directly from the list still enters detail editing.
+    await page.locator("#subtask-create-input").click();
+    assert.equal(await page.locator("#detail-pane.editing").isVisible(), true);
+    assert.equal(await page.locator("#subtask-create-input").evaluate(element => document.activeElement === element), true);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator("#detail-pane.editing").isVisible(), false);
+  });
+
   await check("capture creates an isolated empty-note task", async () => {
     await page.keyboard.press("n");
     await page.locator("#capture-input").fill("Browser polish check today");

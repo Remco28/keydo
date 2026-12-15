@@ -10,9 +10,11 @@ truth when in doubt.
 ## Principles
 
 - Every important action has a direct keyboard path — no Tab chains.
-- Tab is not a navigation key. It belongs to the browser (inputs, text
-  areas); ordinary action buttons are reachable by key or by mouse. Date and
-  deletion dialogs contain Tab focus so it cannot escape behind the popup.
+- `Tab` from the task list enters the details pane without focusing an editor
+  (just like `Enter` / `E`), so detail shortcuts are live immediately; `Shift+Tab`
+  returns to the list. Inside details, `Tab` belongs to the browser (title,
+  notes, add subtask); ordinary action buttons are reachable by key or by mouse.
+  Date and deletion dialogs contain Tab focus so it cannot escape behind the popup.
 - Single-letter shortcuts never fire while typing in an input or editor.
 - The interface always shows the selected item, current view, and pending
   state; transient feedback appears as a message above the key bar.
@@ -34,7 +36,7 @@ truth when in doubt.
 | `Space` | Complete or reopen the selected task. With tasks selected (bulk selection), complete all of them; this cannot be undone with `Z` |
 | `Shift+Space` | Toggle bulk selection on the selected task |
 | `Shift+↑` / `Shift+↓` | Extend bulk selection |
-| `Enter`, `E` | Work on the task in the details pane (`Enter` opens commands when bulk selection exists) |
+| `Enter`, `E`, `Tab` | Work on the task in the details pane (`Enter` opens commands when bulk selection exists) |
 | `O` | Open the task in Todoist |
 | `Delete` | Delete the task and its subtasks, after asking "Delete this task?" (`Enter` answers the button that has the keyboard, `Tab` switches, `Esc` cancels). This cannot be undone (D-020 was withdrawn) |
 | `T` / `Shift+T` | Move to Today / Tomorrow. A task already due that day is left as it is, and nothing is sent. See "Dates with a time or a repeat" |
@@ -97,7 +99,7 @@ keeps a **Retry reopening unfinished subtasks** entry. Use its checkbox or
 
 The details pane sits beside the list and always shows the selected task:
 its screenshots, notes and subtasks can be read without opening anything.
-`Enter` moves the keyboard into the pane. A red line appears along its top,
+`Enter`, `E`, or `Tab` moves the keyboard into the pane. A red line appears along its top,
 its key hints show, and the cursor in the list becomes an outline, so only
 one place looks active. Nothing is autofocused into an editor, so the detail
 keys are live immediately. These keys apply while details have the keyboard;
@@ -119,7 +121,7 @@ with `Alt` held.
 | `C` | Complete (returns to the list, or to the parent from a drilled-in subtask) or reopen (stays) |
 | `Alt+T` / `Alt+N` / `Alt+D` / `Alt+S` / `Alt+C` | Same keys, usable while editing; `Alt+Shift+S` browses subtasks |
 | `Ctrl+Enter` | Save title/notes |
-| `Esc` | Return to the list |
+| `Esc`, `Shift+Tab` | Return to the list |
 
 In the Completed view the pane shows the selected task to read; `Space`
 reopens it. The command list (`Ctrl+K`) shows a key beside a command only
