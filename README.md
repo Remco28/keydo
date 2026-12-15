@@ -81,7 +81,7 @@ To keep Keydo running, run either script from a systemd user service (or your sy
 
 ## How it works
 
-A small Bun server (`src/server.ts`) holds the Todoist token and talks to Todoist's Sync and REST APIs. The interface is a single page (`index.html`) with logic split into modules under `src/`. The browser applies changes optimistically and syncs incrementally. A shared lock keeps tabs and devices from overlapping writes.
+A small Bun server (`src/server.ts`) holds the Todoist token and talks to Todoist's Sync and REST APIs. The interface is a single page (`index.html`, `assets/styles.css`, and `src/app.js`) with supporting pure modules under `src/`. The browser applies changes optimistically and syncs incrementally. A shared lock keeps tabs and devices from overlapping writes.
 
 See the [architecture](docs/architecture.md) for the details: sync, ordering, locking, completion recovery and the security boundary.
 
@@ -89,7 +89,7 @@ See the [architecture](docs/architecture.md) for the details: sync, ordering, lo
 
 ```bash
 bun test               # unit tests
-bun run typecheck      # TypeScript, plus a check of the inline page script
+bun run typecheck      # TypeScript, plus a check of the browser app module (src/app.js)
 bun run test:browser   # Playwright suites against a demo server
 ```
 

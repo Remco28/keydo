@@ -12,7 +12,7 @@
     "start:tailscale-https": "bash scripts/start-tailscale.sh --https",
     "test": "bun test",
     "test:browser": "bun tests/ui.browser.ts && bun tests/completion.browser.ts && bun tests/navigation.browser.ts",
-    "typecheck": "bunx tsc --noEmit && bun scripts/check-inline-identifiers.js"
+    "typecheck": "bunx tsc --noEmit && bun scripts/check-app-identifiers.js"
   },
   "devDependencies": {
     "@types/bun": "latest",

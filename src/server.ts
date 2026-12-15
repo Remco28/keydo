@@ -18,7 +18,8 @@ export type KeydoServerOptions = {
 
 const indexFile = Bun.file(new URL("../index.html", import.meta.url));
 // Explicit assets only: never expose the repository or runtime data as a static root.
-const brandAssets = new Map([
+const brandAssets = new Map<string, { file: ReturnType<typeof Bun.file>; type: string; noStore?: boolean }>([
+  ["/assets/styles.css", { file: Bun.file(new URL("../assets/styles.css", import.meta.url)), type: "text/css; charset=utf-8", noStore: true }],
   ["/assets/keydo-logo.png", { file: Bun.file(new URL("../assets/keydo-logo.png", import.meta.url)), type: "image/png" }],
   ["/assets/favicon.png", { file: Bun.file(new URL("../assets/favicon.png", import.meta.url)), type: "image/png" }],
   ["/favicon.ico", { file: Bun.file(new URL("../assets/favicon.ico", import.meta.url)), type: "image/x-icon" }],
@@ -30,6 +31,7 @@ const brandAssets = new Map([
   ["/assets/fonts/InterVariable.woff2", { file: Bun.file(new URL("../assets/fonts/InterVariable.woff2", import.meta.url)), type: "font/woff2" }]
 ]);
 const scriptModules = new Map([
+  ["/src/app.js", { file: Bun.file(new URL("./app.js", import.meta.url)), noStore: true }],
   ["/src/task-view.js", { file: Bun.file(new URL("./task-view.js", import.meta.url)), noStore: true }],
   ["/src/task-action-gate.js", { file: Bun.file(new URL("./task-action-gate.js", import.meta.url)), noStore: true }],
   ["/src/task-mutations.js", { file: Bun.file(new URL("./task-mutations.js", import.meta.url)), noStore: true }],
@@ -398,7 +400,7 @@ export function createServer(options: KeydoServerOptions = {}) {
         return new Response(brandAsset.file, { headers: {
           "Content-Type": brandAsset.type,
           "X-Content-Type-Options": "nosniff",
-          "Cache-Control": "no-cache"
+          "Cache-Control": brandAsset.noStore ? "no-store" : "no-cache"
         } });
       }
 

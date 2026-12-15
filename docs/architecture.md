@@ -3,7 +3,7 @@
 Keydo is a web application with a small backend. The backend holds the Todoist credentials; the browser holds the interface and an in-memory copy of the synchronized tasks.
 
 ```text
-Browser (index.html + src/*.js)
+Browser (index.html + assets/styles.css + src/*.js)
   ├── sidebar, task list, details pane, key bar, capture, palette, sort and date choosers
   ├── in-memory task state, optimistic updates, selection and view rules
   └── clipboard paste → image upload
@@ -22,7 +22,9 @@ Keydo server (src/server.ts, Bun)
 
 | Path | Role |
 | --- | --- |
-| `index.html` | The whole interface: markup, styles and the main module script (views, keys, rendering, sync wiring) |
+| `index.html` | Page markup, inline icon sprite, theme bootstrap, and import map |
+| `assets/styles.css` | Design tokens, light/dark themes, layout, and component styles |
+| `src/app.js` | Main browser ES module: views, keyboard shortcuts, rendering, and sync wiring |
 | `src/server.ts` | HTTP server: static files, the browser-facing API, host checks, the order lock |
 | `src/todoist.ts` | Todoist Sync and REST client |
 | `src/completion-recovery.ts` | Journal and restore logic for reopening completed parents with their unfinished subtasks |
@@ -32,7 +34,7 @@ Keydo server (src/server.ts, Bun)
 | `src/task-attachments.js`, `src/image-content.ts` | Image attachments on comments, and image type checks |
 | `src/sync-*.js`, `src/order-lock.js`, `src/cross-tab-lock.js`, `src/task-action-gate.js` | Sync tokens, background sync, and the locks that keep writes from overlapping |
 | `src/markdown.js` | Small, escaping Markdown renderer for notes |
-| `scripts/check-inline-identifiers.js` | Static syntax and identifier check for the inline module in `index.html` |
+| `scripts/check-app-identifiers.js` | Static syntax and identifier check for the browser app module (`src/app.js`) |
 | `scripts/start-tailscale.sh` | Launcher for running on a Tailscale tailnet, over HTTP or behind Tailscale Serve |
 
 The `src/*.js` modules are plain ES modules with `.d.ts` declarations, served to the browser as is. There is no build step.

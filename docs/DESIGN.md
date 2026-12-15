@@ -1,7 +1,7 @@
 # Interface decisions
 
-The design values live in the two `:root` blocks at the top of the `<style>`
-in `index.html`: colours by role for the light and the dark theme, five text
+The design values live in the two `:root` blocks at the top of
+`assets/styles.css`: colours by role for the light and the dark theme, five text
 sizes, a 4 px spacing scale, corner radii, control sizes and three durations.
 Nothing below those blocks states a colour or a text size directly. Keyboard
 bindings are documented in `keyboard-model.md`; product decisions are

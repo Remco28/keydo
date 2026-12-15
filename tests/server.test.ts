@@ -1799,10 +1799,33 @@ describe("Keydo server", () => {
       expect(response.status).toBe(200);
       expect(body).toContain("Keydo");
       expect(body).toContain("task-list");
+      expect(body).toContain('<link rel="stylesheet" href="/assets/styles.css">');
+      expect(body).toContain('<script type="module" src="/src/app.js"></script>');
       expect(body).toContain('"fractional-indexing":"/src/fractional-indexing.js"');
       expect(response.headers.get("X-Frame-Options")).toBe("DENY");
       expect(response.headers.get("Content-Security-Policy")).toBe("frame-ancestors 'none'");
       expect(response.headers.get("Cache-Control")).toBe("no-store");
+    } finally {
+      server.stop(true);
+    }
+  });
+
+  test("serves the main stylesheet and browser app module", async () => {
+    const server = createServer({ port: 0 });
+    try {
+      const css = await fetch(new URL("/assets/styles.css", server.url));
+      expect(css.status).toBe(200);
+      expect(css.headers.get("content-type")).toContain("text/css");
+      expect(css.headers.get("cache-control")).toBe("no-store");
+      expect(css.headers.get("x-content-type-options")).toBe("nosniff");
+      expect(await css.text()).toContain(":root");
+
+      const app = await fetch(new URL("/src/app.js", server.url));
+      expect(app.status).toBe(200);
+      expect(app.headers.get("content-type")).toContain("text/javascript");
+      expect(app.headers.get("cache-control")).toBe("no-store");
+      expect(app.headers.get("x-content-type-options")).toBe("nosniff");
+      expect(await app.text()).toContain("loadRuntimeState");
     } finally {
       server.stop(true);
     }
