@@ -342,6 +342,47 @@ try {
       assert.deepEqual(errors, []);
       await close();
     });
+
+    await check("live: Ctrl+Enter after editing only the title does not overwrite another tab's note, and overlapping saves serialize cleanly", async () => {
+      const { page, errors, close } = await openPage(live.url);
+      const item = (id: string) => fixture.items.find(entry => entry.id === id)!;
+      await page.keyboard.press("4");
+      await selectRow(page, "alpha");
+      // Simulate another tab saving a note on alpha in Todoist before this tab refreshes.
+      fixture.setDescription("alpha", "Note saved in Tab B");
+      // Edit only the title in Tab A and press Ctrl+Enter.
+      await page.keyboard.press("Tab");
+      await page.locator("#detail-pane.editing").waitFor({ state: "visible" });
+      await page.keyboard.press("t");
+      await page.locator("#detail-title-input").fill("Alpha renamed");
+      const titleSave = page.waitForResponse(response => response.url().endsWith("/tasks/alpha") && response.request().postDataJSON()?.action === "update");
+      await page.keyboard.press("Control+Enter");
+      const titleResponse = await titleSave;
+      assert.equal(titleResponse.status(), 200);
+      assert.deepEqual(titleResponse.request().postDataJSON().updates, { content: "Alpha renamed" });
+      assert.equal(item("alpha").description, "Note saved in Tab B", "Tab B's note must stay intact");
+
+      // Overlapping saves in one window: start a slow priority save on alpha, then immediately save a title edit on timed.
+      fixture.delayPost("alpha", 180);
+      await selectRow(page, "alpha");
+      const alphaSave = page.waitForResponse(response => response.url().endsWith("/tasks/alpha") && response.request().postDataJSON()?.action === "update");
+      await page.keyboard.press("+");
+      await selectRow(page, "timed");
+      await page.keyboard.press("Tab");
+      await page.locator("#detail-pane.editing").waitFor({ state: "visible" });
+      await page.keyboard.press("t");
+      await page.locator("#detail-title-input").fill("Timed concurrent");
+      const timedSave = page.waitForResponse(response => response.url().endsWith("/tasks/timed") && response.request().postDataJSON()?.action === "update");
+      await page.keyboard.press("Control+Enter");
+      const [alphaRes, timedRes] = await Promise.all([alphaSave, timedSave]);
+      fixture.delayPost("", 0);
+      assert.equal(alphaRes.status(), 200);
+      assert.equal(timedRes.status(), 200);
+      assert.equal(item("alpha").priority, 2);
+      assert.equal(item("timed").content, "Timed concurrent");
+      assert.deepEqual(errors, []);
+      await close();
+    });
   } finally {
     live.stop(true);
   }
@@ -371,6 +412,8 @@ function upstream() {
   const touch = (item: Item) => changedAt.set(item.id, ++version);
   const deleted: string[] = [];
   let failDeletes = false;
+  let delayedPostId = "";
+  let delayedPostMs = 0;
   const fetcher = async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input));
     assert.equal(url.origin, "https://todoist.fixture");
@@ -419,7 +462,10 @@ function upstream() {
         return new Response(null, { status: 204 });
       }
       if (init?.method === "POST") {
+        if (delayedPostId && item.id === delayedPostId && delayedPostMs > 0) await new Promise(resolve => setTimeout(resolve, delayedPostMs));
         const updates = JSON.parse(String(init.body));
+        if (typeof updates.content === "string") item.content = updates.content;
+        if (typeof updates.description === "string") item.description = updates.description;
         if (typeof updates.priority === "number") item.priority = updates.priority;
         if (updates.due_string === "no date") item.due = null;
         else if (updates.due_string === "today") item.due = { date: today, is_recurring: false, string: "today" };
@@ -440,6 +486,15 @@ function upstream() {
       const item = items.find(entry => entry.id === id)!;
       item.priority = priority;
       touch(item);
+    },
+    setDescription(id: string, description: string) {
+      const item = items.find(entry => entry.id === id)!;
+      item.description = description;
+      touch(item);
+    },
+    delayPost(id: string, ms: number) {
+      delayedPostId = id;
+      delayedPostMs = ms;
     },
     completeItem(id: string) {
       const item = items.find(entry => entry.id === id)!;

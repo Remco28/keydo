@@ -759,9 +759,52 @@ try {
     assert.equal(await page.locator(".map-key[data-k='T'] em").innerText(), "Today");
     await page.keyboard.press("ArrowRight");
     assert.equal(await page.locator(".map-key[data-k='T'] em").innerText(), "Title");
+    assert.equal(await page.locator(".map-key[data-k='/'] em").innerText(), "Search");
+    assert.match(await page.locator(".key-combos").innerText(), /Shift[\s\S]*Tab/);
     await noOverflow(page);
     await page.keyboard.press("?");
     assert.equal(await page.locator("#help-backdrop").isVisible(), false);
+  });
+
+  await check("slash in details leaves detail mode, Alt+letter and Shift+T in details stay inert, Completed Enter does not reopen, and bulk selection prunes departed tasks", async () => {
+    await page.keyboard.press("1");
+    await page.locator(".task-row.selected").focus();
+    const firstId = await page.locator(".task-row.selected").getAttribute("data-task-id");
+    assert.ok(firstId);
+    const dueBefore = await page.locator("#detail-due").innerText();
+    // Alt+letter in the list must not clear or reschedule the task.
+    await page.keyboard.press("Alt+c");
+    await page.keyboard.press("Alt+t");
+    assert.equal(await page.locator("#detail-due").innerText(), dueBefore);
+    // Enter details, press Shift+T (must not reschedule), then press / (must exit details into search).
+    await page.keyboard.press("Tab");
+    await page.locator("#detail-pane.editing").waitFor({ state: "visible" });
+    await page.keyboard.press("Shift+T");
+    assert.equal(await page.locator("#detail-due").innerText(), dueBefore);
+    assert.equal(await page.locator("#detail-pane.editing").isVisible(), true);
+    await page.keyboard.press("/");
+    assert.equal(await page.locator("#detail-pane.editing").count(), 0);
+    assert.equal(await page.locator("#search-input").evaluate(element => document.activeElement === element), true);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator(".task-row.selected").evaluate(element => document.activeElement === element), true);
+    // Select two tasks, complete one by clicking its circle: selection count drops to 1.
+    await page.keyboard.press("Shift+Space");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Shift+Space");
+    assert.equal(await page.locator("#bulk-count").innerText(), "2 selected");
+    await page.locator(".task-row.selected [data-complete]").click();
+    assert.equal(await page.locator("#bulk-count").innerText(), "1 selected");
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator("#bulk-bar").isVisible(), false);
+    // In Completed, Enter must not reopen the task.
+    await page.keyboard.press("5");
+    const completedBefore = await page.locator(".task-row").count();
+    assert.ok(completedBefore > 0);
+    await page.locator(".task-row.selected").focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await page.locator("#toast").innerText(), "Press Space to reopen a completed task");
+    assert.equal(await page.locator(".task-row").count(), completedBefore);
+    await page.keyboard.press("1");
   });
 
   await check("the theme switch is remembered and the logo stays readable in the dark", async () => {

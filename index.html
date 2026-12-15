@@ -1539,12 +1539,12 @@
       },
       detail: {
         Esc: "To list", "-": "Priority", "+": "Priority", T: "Title", O: "Todoist", Enter: "Open subtask", S: "Subtask", D: "Date", G: "Go to",
-        Z: "Undo", C: "Complete", N: "Notes", M: "Move", "←": "Parent"
+        Z: "Undo", C: "Complete", N: "Notes", M: "Move", "/": "Search", "←": "Parent"
       }
     };
     const KEY_COMBOS = {
       list: [[["Shift", "T"], "Move to Tomorrow"], [["Shift", "↑ ↓"], "Select a range"], [["Shift", "Space"], "Select one more"], [["Alt", "↑ ↓"], "Reorder in a project"], [["Alt", "← →"], "Nest or outdent"], [["Shift", "M"], "Move under a task"], [["Ctrl", "K"], "Commands"], [["Ctrl", "V"], "Attach a screenshot"], [["?"], "This map"]],
-      detail: [[["Shift", "S"], "Browse subtasks, then ↑ ↓"], [["Ctrl", "Enter"], "Save and return to the list"], [["Alt", "T"], "The same keys while typing"], [["Ctrl", "K"], "Commands"], [["Ctrl", "V"], "Attach a screenshot"], [["?"], "This map"]]
+      detail: [[["Shift", "Tab"], "Return to the list"], [["Shift", "S"], "Browse subtasks, then ↑ ↓"], [["Ctrl", "Enter"], "Save and return to the list"], [["Alt", "T"], "The same keys while typing"], [["Ctrl", "K"], "Commands"], [["Ctrl", "V"], "Attach a screenshot"], [["?"], "This map"]]
     };
 
     function renderKeyMap() {
@@ -2081,7 +2081,7 @@
     async function flushPendingTaskEdits(targetTasks) {
       const saved = await Promise.all(targetTasks.map(async item => {
         window.clearTimeout(item.keydoSaveTimer);
-        return flushTaskUpdates(item);
+        return flushTaskUpdates(item, false, { lockHeld: true });
       }));
       return saved.every(Boolean);
     }
@@ -2109,7 +2109,7 @@
           releaseActions();
         }
       }, { skipIfBusy: options.background === true });
-      const result = state.orderLockToken && !state.orderLockReadOnly
+      const result = options.lockHeld && state.orderLockToken && !state.orderLockReadOnly
         ? await runSync()
         : await withTaskOrderLock(runSync, { silent: options.background === true, readOnly: true });
       if (!result || result.skipped || !result.value.performed) return false;
@@ -2123,10 +2123,11 @@
       return fetch(input, { ...init, headers });
     }
 
-    async function withLockedTodoistWrite(operation, { silent = false } = {}) {
-      // A snapshot owns a read-only lock. Writes must wait for their own lease
-      // instead of reusing a token that can expire while they wait on Sync.
-      if (state.orderLockToken && !state.orderLockReadOnly) return await operation();
+    async function withLockedTodoistWrite(operation, { silent = false, lockHeld = false } = {}) {
+      // Only callers already running inside withTaskOrderLock may reuse the
+      // active write token. Concurrent saves in the same window must wait for
+      // their own lease instead of borrowing a token that can expire mid-write.
+      if (lockHeld && state.orderLockToken && !state.orderLockReadOnly) return await operation();
       const result = await withTaskOrderLock(operation, { silent });
       if (result === null) throw new OrderLockUnavailableError();
       return result;
@@ -2210,15 +2211,15 @@
       }
     }
 
-    async function ensureTaskOrderKnown(action = "the next move") {
+    async function ensureTaskOrderKnown(action = "the next move", { lockHeld = false } = {}) {
       if (!state.liveTodoist) return true;
       showToast(`Refreshing Todoist order before ${action}…`);
-      if (await refreshFromSync({ full: state.orderSyncUncertain })) return true;
+      if (await refreshFromSync({ full: state.orderSyncUncertain, lockHeld })) return true;
       showToast(`Task order is uncertain · sync before ${action}`);
       return false;
     }
 
-    async function persistTaskMutation(task, action, payload = {}) {
+    async function persistTaskMutation(task, action, payload = {}, { lockHeld = false } = {}) {
       if (!state.liveTodoist) return;
       if (task.keydoCreatePromise) await task.keydoCreatePromise;
       const taskId = task.id;
@@ -2258,7 +2259,7 @@
         action === "reorder"
           ? syncCoordinator.withSerializedMutation(runMutation)
           : syncCoordinator.withMutation(runMutation)
-      ));
+      , { lockHeld }));
       taskMutationQueues.set(taskId, request);
       try {
         return await request;
@@ -2287,7 +2288,7 @@
       });
     }
 
-    async function flushTaskUpdates(task, automaticRetry = false) {
+    async function flushTaskUpdatesWithLock(task, automaticRetry = false) {
       if (!state.liveTodoist) return true;
       if (task.keydoSavePromise) return task.keydoSavePromise;
       let failedBatch = null;
@@ -2299,7 +2300,7 @@
             task.keydoPendingUpdates = {};
             failedBatch = pending;
             task.keydoSendingUpdates = pending;
-            await persistTaskMutation(task, "update", pending);
+            await persistTaskMutation(task, "update", pending, { lockHeld: true });
             if (task.keydoDeleted) return true;
             task.keydoSendingUpdates = null;
             failedBatch = null;
@@ -2323,6 +2324,13 @@
         task.keydoSaveTimer = window.setTimeout(() => flushTaskUpdates(task), 0);
       }
       return saved;
+    }
+
+    async function flushTaskUpdates(task, automaticRetry = false, { lockHeld = false } = {}) {
+      if (!state.liveTodoist) return true;
+      if (lockHeld) return flushTaskUpdatesWithLock(task, automaticRetry);
+      const saved = await withTaskOrderLock(() => flushTaskUpdatesWithLock(task, automaticRetry), { silent: automaticRetry });
+      return saved === true;
     }
 
     function queueTaskUpdate(task, updates) {
@@ -2470,6 +2478,19 @@
       const matchIds = lastViewMatchIds;
       const belonging = matchIds ? matchIds.size : filtered.length;
       const visibleIds = new Set(filtered.map(task => task.id));
+      if (state.selected.size) {
+        let selectionPruned = false;
+        for (const id of [...state.selected]) {
+          if (!visibleIds.has(id)) {
+            state.selected.delete(id);
+            selectionPruned = true;
+          }
+        }
+        if (selectionPruned) {
+          if (!state.selected.size) state.bulkSelecting = false;
+          if (state.selectionAnchorId && !visibleIds.has(state.selectionAnchorId)) resetSelectionRange(state.selectedId);
+        }
+      }
       const listTasks = state.view === "completed" ? filtered : tasks;
       const parentById = new Map(listTasks.map(task => [task.id, task]));
       const parentIdsWithChildren = taskParentIdsWithChildren(listTasks);
@@ -2884,16 +2905,16 @@
       try {
         await withTaskOrderLock(async () => {
           try {
-            await persistTaskMutation(task, "reopen");
+            await persistTaskMutation(task, "reopen", {}, { lockHeld: true });
             reopened = true;
             state.recentCompleted = state.recentCompleted.filter(item => item.id !== taskId);
             noteCompletion(taskId, false);
             exitKinds.set(taskId, "sooner");
             render();
-            const refreshed = await refreshOrMarkUncertain({ full: true });
+            const refreshed = await refreshOrMarkUncertain({ full: true, lockHeld: true });
             showToast(refreshed ? "Task reopened in Todoist" : "Task reopened · active list will refresh on sync");
           } catch (error) {
-            await refreshFromSync({ full: true });
+            await refreshFromSync({ full: true, lockHeld: true });
             reopened = tasks.some(item => item.id === taskId && !item.completed);
             showToast(error.recoveryPending ? "Some subtasks remain completed · retry this task in Completed" : error.message || "Reopen result uncertain · refreshing completed tasks");
           }
@@ -2910,7 +2931,7 @@
         showToast("Wait for the current order change to finish");
         return;
       }
-      if (state.liveTodoist && !await ensureTaskOrderKnown()) return;
+      if (state.liveTodoist && !await ensureTaskOrderKnown("the next move", { lockHeld: true })) return;
       const task = tasks.find(item => item.id === taskId);
       if (!task) return;
       if (!isTaskCompletionStateCurrent(task, observedCompleted)) {
@@ -2960,7 +2981,7 @@
       }
       showToast(task.completed ? "Task completed · syncing to Todoist" : "Task reopened · syncing to Todoist");
       try {
-        await persistTaskMutation(task, completed ? "complete" : "reopen");
+        await persistTaskMutation(task, completed ? "complete" : "reopen", {}, { lockHeld: true });
         if (completed && task.recurring) {
           // Todoist advances a recurring task while retaining subtask state by
           // default. Restore the pre-action state before applying that Sync delta.
@@ -2972,7 +2993,7 @@
           setTaskAncestorCompletion(tasks, taskId, false);
         }
         render();
-        const refreshed = await refreshOrMarkUncertain({ full: requiresFullSyncAfterCompletionChange(completed) });
+        const refreshed = await refreshOrMarkUncertain({ full: requiresFullSyncAfterCompletionChange(completed), lockHeld: true });
         if (isRecurringTaskCompletion(task, completed)) {
           // Closing a recurring task schedules its next occurrence instead of
           // leaving it completed. If refresh failed, undo the optimistic mark
@@ -2994,7 +3015,7 @@
         noteCompletion(taskId, previous);
         reclaimSelection(taskId);
         render();
-        const refreshed = await refreshOrMarkUncertain({ full: true });
+        const refreshed = await refreshOrMarkUncertain({ full: true, lockHeld: true });
         if (!refreshed) {
           for (const item of tasks) {
             if (previousCompletion.has(item.id)) item.completed = previousCompletion.get(item.id);
@@ -3083,7 +3104,7 @@
         return "refused";
       }
       const taskId = requestedTaskId;
-      if (state.liveTodoist && !await ensureTaskOrderKnown()) return "refused";
+      if (state.liveTodoist && !await ensureTaskOrderKnown("the next move", { lockHeld: true })) return "refused";
       if (!isCurrentTaskTarget(tasks, taskId, state.deleteTargetId)) {
         return "refused";
       }
@@ -3118,7 +3139,7 @@
         return outcome;
       }
       try {
-        await persistTaskMutation(task, "delete");
+        await persistTaskMutation(task, "delete", {}, { lockHeld: true });
         // A queued snapshot may have changed the subtree while DELETE waited
         // behind another mutation. Recompute from the current list, then read
         // Todoist so descendants added or moved outside this tab also settle.
@@ -3128,11 +3149,11 @@
         for (const id of confirmedDeletionIds) state.selected.delete(id);
         render();
         refocusIfIdle();
-        const refreshed = await refreshOrMarkUncertain();
+        const refreshed = await refreshOrMarkUncertain({ lockHeld: true });
         showToast(refreshed ? `Deleted “${task.title}” in Todoist` : `Deleted “${task.title}” in Todoist · sync refresh unavailable; order is uncertain`, { undo: false });
       } catch {
         tasks = orderTaskTree(restoreMissingTasks(tasks, removedTasks));
-        const refreshed = await refreshOrMarkUncertain({ full: true });
+        const refreshed = await refreshOrMarkUncertain({ full: true, lockHeld: true });
         if (refreshed) {
           const taskIds = new Set(tasks.map(item => item.id));
           for (const id of removedSelection) {
@@ -3206,12 +3227,12 @@
       state.orderMutationPending = true;
       showToast(syncingMessage);
       try {
-        await persistTaskMutation(task, "move", { destination });
+        await persistTaskMutation(task, "move", { destination }, { lockHeld: true });
         clearUndo();
         applyOptimistic();
         render();
         if (focusAfter) focusSelectedTask();
-        const refreshed = await refreshOrMarkUncertain();
+        const refreshed = await refreshOrMarkUncertain({ lockHeld: true });
         showToast(refreshed ? "Saved to Todoist" : "Saved · Todoist order refresh unavailable");
       } catch {
         if (revertBeforeRefresh) {
@@ -3220,7 +3241,7 @@
           if (reclaimOnFail) reclaimSelection(task.id);
           render();
         }
-        const refreshed = await refreshOrMarkUncertain({ full: true });
+        const refreshed = await refreshOrMarkUncertain({ full: true, lockHeld: true });
         if (!refreshed) {
           restoreTaskSnapshots(tasks, previousSubtree);
           tasks = orderTaskTree(tasks);
@@ -3243,7 +3264,7 @@
         showToast("Wait for the current order change to finish");
         return;
       }
-      if (!await ensureTaskOrderKnown()) return;
+      if (!await ensureTaskOrderKnown("the next move", { lockHeld: true })) return;
       if (state.orderMutationPending) {
         showToast("Wait for the current order change to finish");
         return;
@@ -3364,7 +3385,7 @@
           showToast("Reordered among siblings · syncing to Todoist");
           try {
             if (fractionalMove.updates.length > 1) await persistTaskOrderKeys(fractionalMove.updates);
-            else await persistTaskMutation(task, "reorder", { order_key: fractionalMove.orderKey });
+            else await persistTaskMutation(task, "reorder", { order_key: fractionalMove.orderKey }, { lockHeld: true });
             // A sync queued ahead of this write may have replaced task objects
             // and discarded the optimistic keys. Reapply the accepted write
             // to the current array before a possibly failing post-write read.
@@ -3372,13 +3393,13 @@
             tasks = orderTaskTree(tasks);
             render();
             focusSelectedTask();
-            const refreshed = await refreshOrMarkUncertain();
+            const refreshed = await refreshOrMarkUncertain({ lockHeld: true });
             showToast(refreshed ? "Saved to Todoist" : "Saved · Todoist order refresh unavailable");
           } catch (error) {
             restoreTaskOrderFields(tasks, previousOrder);
             tasks = orderTaskTree(tasks);
             render();
-            const refreshed = await refreshOrMarkUncertain({ full: true });
+            const refreshed = await refreshOrMarkUncertain({ full: true, lockHeld: true });
             if (!refreshed) {
               restoreTaskOrderFields(tasks, previousOrder);
               tasks = orderTaskTree(tasks);
@@ -3431,6 +3452,10 @@
     }
 
     async function applyPriorityChange(delta, taskId, onApplied) {
+      return withTaskOrderLock(() => applyPriorityChangeWithLock(delta, taskId, onApplied));
+    }
+
+    async function applyPriorityChangeWithLock(delta, taskId, onApplied) {
       const task = tasks.find(item => item.id === taskId);
       if (!task) return;
       if (task.keydoCreatePromise) {
@@ -3458,7 +3483,7 @@
       }
       showToast(`Priority ${priorityLabel(next)} · syncing to Todoist`);
       try {
-        await persistTaskMutation(task, "update", { priority: next });
+        await persistTaskMutation(task, "update", { priority: next }, { lockHeld: true });
         // A queued full snapshot can apply while this write waits behind the
         // sync fence. The confirmed write should remain visible afterward.
         const currentTask = tasks.find(item => item.id === taskId);
@@ -3472,7 +3497,7 @@
         const optimisticTask = tasks.find(item => item.id === taskId);
         if (optimisticTask) optimisticTask.priority = previous;
         render();
-        const refreshed = await refreshFromSync({ full: true });
+        const refreshed = await refreshFromSync({ full: true, lockHeld: true });
         const currentTask = tasks.find(item => item.id === taskId);
         if (!refreshed && currentTask) currentTask.priority = previous;
         render();
@@ -3485,8 +3510,8 @@
     }
 
     function enterDetail() {
-      // A completed task from Todoist's own list is shown to read; there is nothing to edit.
-      if (!currentTask()) return;
+      // Completed tasks are shown read-only; Space reopens them.
+      if (state.view === "completed" || !currentTask()) return;
       state.detailReturnId = null;
       state.notesPreviewOverride = null;
       state.detailEditing = true;
@@ -3550,8 +3575,17 @@
     async function saveDescription() {
       const task = currentTask();
       if (!task) return;
-      task.description = document.getElementById("description-editor").value;
-      task.title = document.getElementById("detail-title-input").value.trim() || task.title;
+      const nextDescription = document.getElementById("description-editor").value;
+      const nextTitle = document.getElementById("detail-title-input").value.trim() || task.title;
+      const updates = { ...(task.keydoPendingUpdates || {}) };
+      if (nextDescription !== (task.description || "")) {
+        task.description = nextDescription;
+        updates.description = nextDescription;
+      }
+      if (nextTitle !== task.title) {
+        task.title = nextTitle;
+        updates.content = nextTitle;
+      }
       state.detailEditing = false;
       render();
       focusSelectedTask();
@@ -3559,11 +3593,16 @@
         showToast("Notes saved locally · demo mode");
         return;
       }
-      task.keydoPendingUpdates = { ...(task.keydoPendingUpdates || {}), content: task.title, description: task.description };
       window.clearTimeout(task.keydoSaveTimer);
+      if (!Object.keys(updates).length) {
+        const saved = task.keydoSavePromise ? await task.keydoSavePromise : true;
+        showToast(saved ? "Saved to Todoist" : "Todoist save failed · kept until reload; will retry");
+        return;
+      }
+      task.keydoPendingUpdates = updates;
       showToast("Notes saved · syncing to Todoist");
       const saved = await flushTaskUpdates(task);
-      showToast(saved ? "Saved to Todoist" : "Todoist save failed · edits kept locally");
+      showToast(saved ? "Saved to Todoist" : "Todoist save failed · kept until reload; will retry");
     }
 
     function captureProjectNames() {
@@ -3737,7 +3776,7 @@
             tasks = orderTaskTree(tasks);
             return created;
           });
-          await refreshOrMarkUncertain();
+          await refreshOrMarkUncertain({ lockHeld: true });
           return created;
         });
         if (result === null) throw new OrderLockUnavailableError();
@@ -3811,7 +3850,7 @@
             throw error;
           }
           const createdId = payload?.task?.id ?? payload?.id ?? null;
-          const refreshed = await refreshOrMarkUncertain({ full: true });
+          const refreshed = await refreshOrMarkUncertain({ full: true, lockHeld: true });
           return { createdId, refreshed };
         });
         if (!result) return;
@@ -3990,7 +4029,7 @@
           // item_add returns a temp-ID mapping but not the task's final ordering
           // fields. Read while still holding the shared order lock so capture
           // placement matches Todoist before another structural action starts.
-          await refreshOrMarkUncertain();
+          await refreshOrMarkUncertain({ lockHeld: true });
           return result;
         });
         let created;
@@ -4034,7 +4073,7 @@
           // lost. Drop the pending marker before reconciliation so a full
           // snapshot can replace the temporary row with the real task.
           task.keydoCreatePromise = null;
-          refreshed = (await withTaskOrderLock(() => refreshFromSync({ full: true }))) ?? false;
+          refreshed = (await withTaskOrderLock(() => refreshFromSync({ full: true, lockHeld: true }))) ?? false;
           if (!refreshed) state.orderSyncUncertain = true;
         }
         tasks = tasks.filter(item => item !== task);
@@ -4415,7 +4454,7 @@
     }
 
     async function setTaskDueWithOrderLock(taskId, label, dueString, onApplied) {
-      if (state.liveTodoist && !await ensureTaskOrderKnown()) return;
+      if (state.liveTodoist && !await ensureTaskOrderKnown("the next move", { lockHeld: true })) return;
       const task = tasks.find(item => item.id === taskId);
       if (!task) return;
       if (task.keydoCreatePromise) {
@@ -4461,14 +4500,14 @@
       }
       showToast(`${label === "No date" ? "Due date cleared" : `Due ${displayLabel}`} · syncing to Todoist`);
       try {
-        if (keptTime) await persistTaskMutation(task, "reschedule", { due: keptTime });
-        else await persistTaskMutation(task, "update", chosenDate ? { due_date: chosenDate } : { due_string: dueString });
+        if (keptTime) await persistTaskMutation(task, "reschedule", { due: keptTime }, { lockHeld: true });
+        else await persistTaskMutation(task, "update", chosenDate ? { due_date: chosenDate } : { due_string: dueString }, { lockHeld: true });
         const currentTask = tasks.find(item => item.id === task.id);
         if (currentTask) {
           applyTaskDueChange(currentTask, displayLabel, nextDueDateKey, keptTime);
           render();
         }
-        const refreshed = await refreshOrMarkUncertain();
+        const refreshed = await refreshOrMarkUncertain({ lockHeld: true });
         showToast(refreshed
           ? (keptTime ? "Saved to Todoist · same time of day" : "Saved to Todoist")
           : "Saved · Todoist order refresh unavailable");
@@ -4488,7 +4527,7 @@
         }
         reclaimSelection(task.id);
         render();
-        const refreshed = await refreshOrMarkUncertain({ full: true });
+        const refreshed = await refreshOrMarkUncertain({ full: true, lockHeld: true });
         const currentTask = tasks.find(item => item.id === task.id);
         if (!refreshed && currentTask) {
           currentTask.due = previousLabel;
@@ -4540,7 +4579,7 @@
       // The selected root set depends on current parent links. Refresh while
       // holding the shared order lock so another Keydo client cannot have
       // changed the hierarchy since this selection was made.
-      if (["complete", "today", "clear"].includes(kind) && state.liveTodoist && !await ensureTaskOrderKnown()) return;
+      if (["complete", "today", "clear"].includes(kind) && state.liveTodoist && !await ensureTaskOrderKnown("the next move", { lockHeld: true })) return;
       let actionIds = ids;
       let affectedIds = new Set(ids);
       let subtreeIdsByRoot = new Map();
@@ -4636,10 +4675,10 @@
         const task = requestTasksById.get(id);
         if (!task) return;
         try {
-          if (kind === "today" && bulkKeptTime.has(id)) await persistTaskMutation(task, "reschedule", { due: bulkKeptTime.get(id) });
-          else if (kind === "today") await persistTaskMutation(task, "update", { due_string: "today" });
-          else if (kind === "clear") await persistTaskMutation(task, "update", { due_string: "no date" });
-          else await persistTaskMutation(task, "complete");
+          if (kind === "today" && bulkKeptTime.has(id)) await persistTaskMutation(task, "reschedule", { due: bulkKeptTime.get(id) }, { lockHeld: true });
+          else if (kind === "today") await persistTaskMutation(task, "update", { due_string: "today" }, { lockHeld: true });
+          else if (kind === "clear") await persistTaskMutation(task, "update", { due_string: "no date" }, { lockHeld: true });
+          else await persistTaskMutation(task, "complete", {}, { lockHeld: true });
           savedIds.add(id);
         } catch {
           failed += 1;
@@ -4686,7 +4725,7 @@
           applyTaskDueChange(currentTask, kind === "today" ? "Today" : "No date", dueDateKeyForRelativeLabel(kind === "today" ? "Today" : "No date", new Date(), state.todoistTimeZone), kind === "today" ? bulkKeptTime.get(id) ?? null : null);
         }
       }
-      const refreshed = await refreshOrMarkUncertain({ full: failed > 0 });
+      const refreshed = await refreshOrMarkUncertain({ full: failed > 0, lockHeld: true });
       if (!refreshed && failedIds.size && (kind === "today" || kind === "clear")) {
         const tasksById = new Map(tasks.map(task => [task.id, task]));
         for (const id of failedIds) {
@@ -4711,7 +4750,7 @@
         showToast("Wait for the current order change to finish");
         return;
       }
-      if (!await ensureTaskOrderKnown()) return;
+      if (!await ensureTaskOrderKnown("the next move", { lockHeld: true })) return;
       if (state.orderMutationPending) {
         showToast("Wait for the current order change to finish");
         return;
@@ -4813,7 +4852,7 @@
         showToast("Wait for the current order change to finish");
         return;
       }
-      if (!await ensureTaskOrderKnown()) return;
+      if (!await ensureTaskOrderKnown("the next move", { lockHeld: true })) return;
       if (state.orderMutationPending) {
         exitMoveMode();
         showToast("Wait for the current order change to finish");
@@ -5065,6 +5104,12 @@
     }));
     document.getElementById("view-jump").addEventListener("click", () => openCommands("goto"));
 
+    searchInput.addEventListener("focus", () => {
+      if (!state.detailEditing) return;
+      state.detailEditing = false;
+      state.detailReturnId = null;
+      render();
+    });
     searchInput.addEventListener("input", event => { state.query = event.target.value; resetSelectionRange(state.selectedId); render(); });
     function clearSearch() {
       state.query = "";
@@ -5156,6 +5201,13 @@
     document.getElementById("help-button").addEventListener("click", openHelp);
     document.getElementById("commands-button").addEventListener("click", () => openCommands());
     window.addEventListener("resize", fitNotesEditor);
+    window.addEventListener("beforeunload", event => {
+      if (!state.liveTodoist) return;
+      const hasUnsaved = tasks.some(task => !task.keydoDeleted && (Object.keys(task.keydoPendingUpdates || {}).length > 0 || Object.keys(task.keydoSendingUpdates || {}).length > 0));
+      if (!hasUnsaved) return;
+      event.preventDefault();
+      event.returnValue = "";
+    });
     dueBackdrop.addEventListener("click", event => {
       const day = event.target.closest("[data-cal-date]");
       if (day) { dueSpecificInput.value = day.dataset.calDate; void applyDueChoice("date"); return; }
@@ -5348,20 +5400,34 @@
         if (event.key === "Enter") { event.preventDefault(); confirmMoveMode(); return; }
         return;
       }
+      if (event.altKey && event.key === "ArrowDown") { event.preventDefault(); moveHierarchy("down"); return; }
+      if (event.altKey && event.key === "ArrowUp") { event.preventDefault(); moveHierarchy("up"); return; }
+      if (event.altKey && event.key === "ArrowRight") { event.preventDefault(); moveHierarchy("right"); return; }
+      if (event.altKey && event.key === "ArrowLeft") { event.preventDefault(); moveHierarchy("left"); return; }
+      if (event.altKey) return;
       if (event.key === "?") { event.preventDefault(); openHelp(); return; }
       if (event.key.toLowerCase() === "g") { event.preventDefault(); openCommands("goto"); return; }
-      if (event.key.toLowerCase() === "z" && !event.altKey) { event.preventDefault(); void undoLast(); return; }
-      if (event.key.toLowerCase() === "b" && !state.detailEditing && !event.altKey) { event.preventDefault(); openSortChooser(); return; }
+      if (event.key.toLowerCase() === "z") { event.preventDefault(); void undoLast(); return; }
+      if (event.key.toLowerCase() === "b" && !state.detailEditing) { event.preventDefault(); openSortChooser(); return; }
       if (event.key.toLowerCase() === "r" && !state.detailEditing) { event.preventDefault(); openProjectForReorder(); return; }
-      if (event.key === "/") { event.preventDefault(); searchInput.focus(); searchInput.select(); return; }
+      if (event.key === "/") {
+        event.preventDefault();
+        if (state.detailEditing) { state.detailEditing = false; state.detailReturnId = null; render(); }
+        searchInput.focus();
+        searchInput.select();
+        return;
+      }
       if (event.key.toLowerCase() === "n" && state.detailEditing) { event.preventDefault(); focusDetailNotes(); return; }
       if (event.key.toLowerCase() === "n") { event.preventDefault(); openQuickCapture(); return; }
-      if (event.key.toLowerCase() === "t" && !event.shiftKey && state.detailEditing) { event.preventDefault(); focusDetailTitle(); return; }
+      if (event.key.toLowerCase() === "t" && state.detailEditing) {
+        if (!event.shiftKey) { event.preventDefault(); focusDetailTitle(); }
+        return;
+      }
       if (event.key.toLowerCase() === "t") { event.preventDefault(); runCommand(event.shiftKey ? "task:tomorrow" : "task:today"); return; }
       if (event.key.toLowerCase() === "c" && state.detailEditing) { event.preventDefault(); completeFromDetail(); return; }
       if (event.key.toLowerCase() === "c") { event.preventDefault(); runCommand("task:clear"); return; }
-      if (event.key.toLowerCase() === "d" && !event.altKey) { event.preventDefault(); openDueChooser(); return; }
-      if (event.key.toLowerCase() === "s" && !event.altKey) {
+      if (event.key.toLowerCase() === "d") { event.preventDefault(); openDueChooser(); return; }
+      if (event.key.toLowerCase() === "s") {
         event.preventDefault();
         if (event.shiftKey) { if (currentTask()) { if (!state.detailEditing) enterDetail(); focusFirstSubtask(); } }
         else focusSubtaskComposer();
@@ -5369,15 +5435,11 @@
       }
       if (event.key.toLowerCase() === "e") { event.preventDefault(); enterDetail(); return; }
       if (event.key.toLowerCase() === "o") { event.preventDefault(); runCommand("task:open"); return; }
-      if (event.key === "M") { event.preventDefault(); enterMoveMode(); return; }
+      if (event.key === "M" && !state.detailEditing) { event.preventDefault(); enterMoveMode(); return; }
       if (event.key.toLowerCase() === "m") { event.preventDefault(); openCommands("moveto"); return; }
       if (event.key.toLowerCase() === "a") { event.preventDefault(); runCommand("task:attach"); return; }
       if (event.key === "+" || event.key === "=") { event.preventDefault(); changePriority(1); return; }
       if (event.key === "-" || event.key === "_") { event.preventDefault(); changePriority(-1); return; }
-      if (event.altKey && event.key === "ArrowDown") { event.preventDefault(); moveHierarchy("down"); return; }
-      if (event.altKey && event.key === "ArrowUp") { event.preventDefault(); moveHierarchy("up"); return; }
-      if (event.altKey && event.key === "ArrowRight") { event.preventDefault(); moveHierarchy("right"); return; }
-      if (event.altKey && event.key === "ArrowLeft") { event.preventDefault(); moveHierarchy("left"); return; }
       if (state.detailEditing && (event.key === "ArrowDown" || event.key === "ArrowUp") && target.closest("#subtask-list")) {
         event.preventDefault();
         const items = [...document.querySelectorAll("#subtask-list [data-subtask]")];
@@ -5443,7 +5505,7 @@
         if (target.closest("button")) return;
         event.preventDefault();
         if (state.selected.size) openCommands("all", "selected");
-        else if (state.view === "completed") toggleComplete(state.selectedId);
+        else if (state.view === "completed") showToast("Press Space to reopen a completed task");
         else enterDetail();
       }
     });

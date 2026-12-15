@@ -36,7 +36,7 @@ truth when in doubt.
 | `Space` | Complete or reopen the selected task. With tasks selected (bulk selection), complete all of them; this cannot be undone with `Z` |
 | `Shift+Space` | Toggle bulk selection on the selected task |
 | `Shift+↑` / `Shift+↓` | Extend bulk selection |
-| `Enter`, `E`, `Tab` | Work on the task in the details pane (`Enter` opens commands when bulk selection exists) |
+| `Enter`, `E`, `Tab` | Work on the task in the details pane (`Enter` opens commands when bulk selection exists; in Completed, `Space` reopens) |
 | `O` | Open the task in Todoist |
 | `Delete` | Delete the task and its subtasks, after asking "Delete this task?" (`Enter` answers the button that has the keyboard, `Tab` switches, `Esc` cancels). This cannot be undone (D-020 was withdrawn) |
 | `T` / `Shift+T` | Move to Today / Tomorrow. A task already due that day is left as it is, and nothing is sent. See "Dates with a time or a repeat" |
@@ -117,7 +117,7 @@ with `Alt` held.
 | `↑` / `↓` on a subtask | Walk the subtask list |
 | `Enter` on a subtask | Drill into that subtask |
 | `←` | From any subtask, back to its parent |
-| `+` / `-`, `M`, `O`, `G`, `Z` / `Ctrl+Z`, `?`, `Ctrl+K`, `Ctrl+V` | As in the list: priority, move to a project, open in Todoist, go to, undo, keyboard map, command palette, attach screenshot |
+| `+` / `-`, `M`, `O`, `G`, `/`, `Z` / `Ctrl+Z`, `?`, `Ctrl+K`, `Ctrl+V` | As in the list: priority, move to a project, open in Todoist, go to, search (exits details), undo, keyboard map, command palette, attach screenshot |
 | `C` | Complete (returns to the list, or to the parent from a drilled-in subtask) or reopen (stays) |
 | `Alt+T` / `Alt+N` / `Alt+D` / `Alt+S` / `Alt+C` | Same keys, usable while editing; `Alt+Shift+S` browses subtasks |
 | `Ctrl+Enter` | Save title/notes |

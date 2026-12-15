@@ -16,6 +16,7 @@ export interface TaskImageAttachment {
   url: string;
   commentId: string;
   postedAt?: string;
+  data?: string;
 }
 
 export function isSupportedRasterImageType(value: unknown): boolean;

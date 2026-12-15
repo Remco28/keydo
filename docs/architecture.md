@@ -43,7 +43,7 @@ Keydo runs in a desktop browser. It becomes a desktop app by being installable: 
 
 ## State model
 
-Todoist is the source of truth. The browser keeps an in-memory copy of the synchronized projects, sections, items (tasks), labels, notes (comments and their attachments) and the user's time zone. Only the Sync token is persisted, in session storage; browser storage otherwise holds preferences (each view's sort and the last view).
+Todoist is the source of truth. The browser keeps an in-memory copy of the synchronized projects, sections, items (tasks), labels, notes (comments and their attachments) and the user's time zone. Only the Sync token is persisted in `sessionStorage` (`keydo.syncToken`); `localStorage` holds preferences and local daily progress: each view's sort (`keydo.viewSort.v1`), the last view (`keydo.lastView.v1`), theme (`keydo.theme.v1`), sound (`keydo.sound.v1`), and live-mode completed-today task IDs (`keydo.doneToday.v1`).
 
 Writes are optimistic. A local operation stays visibly pending until Todoist confirms it or reports a command-level error, and a failure reverts the change with a message above the key bar.
 
