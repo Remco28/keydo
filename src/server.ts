@@ -308,6 +308,17 @@ function isAllowedHost(request: Request, allowedHosts: Set<string>, forwardedOri
   }
 }
 
+export function resolveCompletionRecoveryPath(
+  options: Pick<KeydoServerOptions, "completionRecoveryPath" | "port"> = {},
+  envPath: string | undefined = Bun.env.KEYDO_RECOVERY_DB
+): string {
+  const explicit = options.completionRecoveryPath?.trim();
+  if (explicit) return explicit;
+  if (options.port === 0) return ":memory:";
+  const fromEnv = envPath?.trim();
+  return fromEnv || fileURLToPath(new URL("../data/completion-recovery.sqlite", import.meta.url));
+}
+
 export function createServer(options: KeydoServerOptions = {}) {
   const port = options.port ?? Number(Bun.env.PORT ?? 7710);
   const hostname = options.hostname ?? Bun.env.HOST ?? "127.0.0.1";
@@ -326,7 +337,7 @@ export function createServer(options: KeydoServerOptions = {}) {
   }
   const token = options.todoistToken ?? Bun.env.TODOIST_ACCESS_TOKEN ?? "";
   const todoist = token ? createTodoistClient({ token, apiBase: options.todoistApiBase ?? Bun.env.TODOIST_API_BASE, fetcher: options.fetcher }) : null;
-  const recoveryPath = options.completionRecoveryPath ?? (options.port === 0 ? ":memory:" : Bun.env.KEYDO_RECOVERY_DB ?? fileURLToPath(new URL("../data/completion-recovery.sqlite", import.meta.url)));
+  const recoveryPath = resolveCompletionRecoveryPath(options);
   const recoveryScope = createHash("sha256").update(JSON.stringify([token, options.todoistApiBase ?? Bun.env.TODOIST_API_BASE ?? "https://api.todoist.com"])).digest("hex");
   const completionRecovery = todoist ? createCompletionRecovery(todoist, createCompletionJournal(recoveryPath, recoveryScope)) : null;
   const taskOrderLock = createAsyncLock();

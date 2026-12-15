@@ -3186,7 +3186,7 @@
       });
     }
 
-    async function executeStructuralMove({ task, destination, lockIds, demoMessage, syncingMessage, applyOptimistic, beforeRender, focusAfter = true, reclaimOnFail = false }) {
+    async function executeStructuralMove({ task, destination, lockIds, demoMessage, syncingMessage, applyOptimistic, beforeRender, focusAfter = true, reclaimOnFail = false, revertBeforeRefresh = true }) {
       const releaseAction = state.liveTodoist ? taskActionGate.acquire(lockIds) : () => {};
       if (!releaseAction) {
         showToast("Wait for the current task change to finish");
@@ -3214,10 +3214,12 @@
         const refreshed = await refreshOrMarkUncertain();
         showToast(refreshed ? "Saved to Todoist" : "Saved · Todoist order refresh unavailable");
       } catch {
-        restoreTaskSnapshots(tasks, previousSubtree);
-        tasks = orderTaskTree(tasks);
-        if (reclaimOnFail) reclaimSelection(task.id);
-        render();
+        if (revertBeforeRefresh) {
+          restoreTaskSnapshots(tasks, previousSubtree);
+          tasks = orderTaskTree(tasks);
+          if (reclaimOnFail) reclaimSelection(task.id);
+          render();
+        }
         const refreshed = await refreshOrMarkUncertain({ full: true });
         if (!refreshed) {
           restoreTaskSnapshots(tasks, previousSubtree);
@@ -4032,7 +4034,8 @@
           // lost. Drop the pending marker before reconciliation so a full
           // snapshot can replace the temporary row with the real task.
           task.keydoCreatePromise = null;
-          refreshed = (await withTaskOrderLock(() => refreshOrMarkUncertain({ full: true }))) ?? false;
+          refreshed = (await withTaskOrderLock(() => refreshFromSync({ full: true }))) ?? false;
+          if (!refreshed) state.orderSyncUncertain = true;
         }
         tasks = tasks.filter(item => item !== task);
         if (state.selectedId === task.id) state.selectedId = previousSelectedId;
@@ -4854,7 +4857,8 @@
         beforeRender: () => {
           state.selectedId = task.id;
           resetSelectionRange(task.id);
-        }
+        },
+        revertBeforeRefresh: false
       });
     }
 

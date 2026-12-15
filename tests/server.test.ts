@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { createServer } from "../src/server";
+import { createServer, resolveCompletionRecoveryPath } from "../src/server";
 import { withServerOrderLock } from "../src/cross-tab-lock.js";
 
 async function appRequest(server: ReturnType<typeof createServer>, path: string, init: RequestInit = {}) {
@@ -1831,6 +1831,15 @@ describe("Keydo server", () => {
     } finally {
       server.stop(true);
     }
+  });
+
+  test("falls back to the default recovery journal path when KEYDO_RECOVERY_DB is blank", () => {
+    expect(resolveCompletionRecoveryPath({ port: 7710 }, "")).toMatch(/data\/completion-recovery\.sqlite$/);
+    expect(resolveCompletionRecoveryPath({ port: 7710 }, "   ")).toMatch(/data\/completion-recovery\.sqlite$/);
+    expect(resolveCompletionRecoveryPath({ port: 7710 }, undefined)).toMatch(/data\/completion-recovery\.sqlite$/);
+    expect(resolveCompletionRecoveryPath({ port: 7710 }, "/tmp/custom.sqlite")).toBe("/tmp/custom.sqlite");
+    expect(resolveCompletionRecoveryPath({ port: 0 }, "")).toBe(":memory:");
+    expect(resolveCompletionRecoveryPath({ port: 0, completionRecoveryPath: "/tmp/explicit.sqlite" }, "")).toBe("/tmp/explicit.sqlite");
   });
 
   test("returns not found for unknown paths", async () => {

@@ -117,7 +117,7 @@ with `Alt` held.
 | `↑` / `↓` on a subtask | Walk the subtask list |
 | `Enter` on a subtask | Drill into that subtask |
 | `←` | From any subtask, back to its parent |
-| `+` / `-`, `M`, `O`, `G`, `Z` / `Ctrl+Z`, `/`, `?`, `Ctrl+K`, `Ctrl+V` | As in the list: priority, move to a project, open in Todoist, go to, undo, search, keyboard map, command palette, attach screenshot |
+| `+` / `-`, `M`, `O`, `G`, `Z` / `Ctrl+Z`, `?`, `Ctrl+K`, `Ctrl+V` | As in the list: priority, move to a project, open in Todoist, go to, undo, keyboard map, command palette, attach screenshot |
 | `C` | Complete (returns to the list, or to the parent from a drilled-in subtask) or reopen (stays) |
 | `Alt+T` / `Alt+N` / `Alt+D` / `Alt+S` / `Alt+C` | Same keys, usable while editing; `Alt+Shift+S` browses subtasks |
 | `Ctrl+Enter` | Save title/notes |
