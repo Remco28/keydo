@@ -6,11 +6,9 @@ export function isSupportedRasterImageType(value) {
 }
 
 function isImageAttachmentNote(note) {
-  const fileType = note?.file_attachment?.file_type;
-  const mediaType = typeof fileType === "string" ? fileType.split(";", 1)[0].trim().toLowerCase() : "";
   return Boolean(note && !note.is_deleted
     && note.file_attachment?.file_url
-    && supportedRasterTypes.has(mediaType));
+    && isSupportedRasterImageType(note.file_attachment.file_type));
 }
 
 function attachmentFromNote(note) {
@@ -59,15 +57,6 @@ export function removeTaskImageAttachment(tasks, taskId, commentId) {
   if (Array.isArray(task.attachments)) task.attachments = task.attachments.filter(item => item.commentId !== commentId);
   if (task.attachment?.commentId === commentId) task.attachment = null;
   return true;
-}
-
-export function noteAttachmentForItem(notes, itemId) {
-  let latest = null;
-  for (const note of notes ?? []) {
-    if (!isImageAttachmentNote(note) || note.item_id !== itemId) continue;
-    if (!latest || String(note.posted_at ?? "").localeCompare(String(latest.posted_at ?? "")) > 0) latest = note;
-  }
-  return latest ? attachmentFromNote(latest) : null;
 }
 
 export function noteAttachmentsByItem(notes) {

@@ -427,9 +427,9 @@
     /* Reading shows the rendered notes. The editor takes their place while details have the keyboard. */
     .detail-pane.editing .notes-read, .detail-pane:not(.editing) .detail-columns { display: none; }
     .detail-columns { display: flex; flex-direction: column; gap: var(--s3); }
-    .field, .description-editor, .subtask-create-input { width: 100%; height: var(--ctl-h); padding: 0 var(--s3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); outline: none; transition: border-color var(--d-fast), box-shadow var(--d-fast); }
-    .field:hover, .description-editor:hover, .subtask-create-input:hover { border-color: var(--line-strong); }
-    .field:focus, .description-editor:focus, .subtask-create-input:focus { border-color: var(--focus); box-shadow: 0 0 0 3px var(--focus-soft); }
+    .description-editor, .subtask-create-input { width: 100%; height: var(--ctl-h); padding: 0 var(--s3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); outline: none; transition: border-color var(--d-fast), box-shadow var(--d-fast); }
+    .description-editor:hover, .subtask-create-input:hover { border-color: var(--line-strong); }
+    .description-editor:focus, .subtask-create-input:focus { border-color: var(--focus); box-shadow: 0 0 0 3px var(--focus-soft); }
     .description-editor { display: block; height: 160px; padding: var(--s2) var(--s3); line-height: 1.6; resize: none; }
     .edit-hint, .detail-hint { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2); color: var(--muted); font-size: var(--t-cap); }
     .preview-column { padding: var(--s3); border: 1px dashed var(--line-strong); border-radius: var(--r-sm); }
@@ -440,12 +440,13 @@
     .progress i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width var(--d-slow) var(--ease); }
     .subtask-list { display: flex; flex-direction: column; margin: 0 calc(var(--s2) * -1); }
     .subtask-list:empty { display: none; }
-    .subtask { display: flex; align-items: center; gap: var(--s3); width: calc(100%); min-height: 36px; padding: 0 var(--s2); border-radius: var(--r-sm); font-size: var(--t-body); text-align: left; }
+    .subtask { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 36px; padding: 0 var(--s2); border-radius: var(--r-sm); font-size: var(--t-body); text-align: left; }
     .subtask:hover { background: var(--hover); }
     button.subtask:focus { background: var(--select); box-shadow: inset 3px 0 0 var(--accent); outline: none; }
     .subtask .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .subtask.done .t { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--done); }
     .subtask .complete-button { width: 18px; height: 18px; }
+    .subtask .bullet { width: 18px; flex: none; text-align: center; color: var(--muted); }
     .subtask .due { color: var(--muted); font-size: var(--t-meta); flex: none; }
     .subtask-create-form { display: flex; gap: var(--s2); }
     .subtask-create-button { flex: none; height: var(--ctl-h); padding: 0 var(--s3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink-2); font-size: var(--t-meta); font-weight: 500; }
@@ -499,8 +500,6 @@
     .quick-capture-preview { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); min-height: 52px; padding: var(--s3) var(--s5); color: var(--muted); font-size: var(--t-meta); }
     .chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 var(--s3); border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface-2); color: var(--ink-2); font-size: var(--t-meta); font-weight: 600; white-space: nowrap; }
     .chip .i { width: 14px; height: 14px; }
-    .chip.title { max-width: 100%; border-style: dashed; font-weight: 500; }
-    .chip.title span { overflow: hidden; text-overflow: ellipsis; }
     .quick-capture-bottom, .modal-foot { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2) var(--s4); padding: var(--s2) var(--s3) var(--s2) var(--s5); border-top: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-size: var(--t-cap); min-height: 44px; }
     .quick-capture-hint { flex: 1; min-width: 0; }
     .quick-capture-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
@@ -525,13 +524,11 @@
     .command-search { display: block; width: 100%; height: 56px; flex: none; padding: 0 var(--s5); border: 0; border-bottom: 1px solid var(--line); background: none; font-size: var(--t-title); font-weight: 500; outline: none; }
     .command-search::placeholder { font-weight: 400; }
     .command-list { overflow-y: auto; padding: var(--s2); display: flex; flex-direction: column; gap: 1px; }
-    .command-section { padding: var(--s3) var(--s3) var(--s1); color: var(--muted); font-size: var(--t-cap); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
     .command-item, .due-choices button { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 36px; padding: var(--s1) var(--s3); border-radius: var(--r-sm); font-size: var(--t-body); color: var(--ink-2); cursor: pointer; }
     .command-item:hover, .due-choices button:hover { background: var(--hover); }
     .command-item.active, .due-choices button:focus { background: var(--select); color: var(--ink); box-shadow: inset 3px 0 0 var(--accent); outline: none; }
     .command-item > div:first-of-type { flex: 1; min-width: 0; }
     .command-item { min-height: 48px; padding-block: var(--s2); line-height: 1.3; }
-    .subtask .bullet { width: 18px; flex: none; text-align: center; color: var(--muted); }
     .command-item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .command-item-description { color: var(--muted); font-size: var(--t-cap); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .command-empty { padding: var(--s6); color: var(--muted); text-align: center; font-size: var(--t-meta); }
@@ -609,7 +606,7 @@
       .side-foot { flex-direction: row; align-items: center; justify-content: space-between; padding: var(--s2) 0; }
       .mobile-warning { display: block; padding: 0 var(--s4); color: var(--muted); font-size: var(--t-cap); }
       .task-pane { margin: var(--s2) 0 0; border-left: 0; border-right: 0; border-radius: 0; flex: 1; }
-      .view-header { flex-wrap: wrap; padding: var(--s4) var(--s4) var(--s3); }
+      .view-header { padding: var(--s4) var(--s4) var(--s3); }
       .view-summary { flex-wrap: wrap; white-space: normal; }
       .list-scroll { overflow: visible; mask-image: none; }
       .task-project, .task-meta > .i, .task-count, .ring { display: none; }
@@ -732,17 +729,17 @@
                 <div class="section-heading"><h3>Notes</h3><span class="sp"></span><button class="text-action" id="toggle-notes-width" type="button" tabindex="-1" aria-controls="notes-preview" aria-expanded="false">Show preview</button><span class="k"><kbd data-k="N">N</kbd></span></div>
                 <div class="description notes-read" id="detail-notes-read"></div>
                 <div class="detail-columns">
-                  <div class="detail-column editor-column">
+                  <div>
                     <textarea class="description-editor" id="description-editor" aria-label="Task notes" placeholder="Add a note, a link, or a little context. Markdown works." rows="6"></textarea>
                     <div class="edit-hint"><span class="keys"><kbd data-k="Ctrl">Ctrl</kbd><kbd data-k="Enter">↵</kbd></span> save and return to the list <kbd data-k="Esc">Esc</kbd> leave the editor</div>
                   </div>
-                  <section class="detail-column preview-column" id="notes-preview" hidden>
+                  <section class="preview-column" id="notes-preview" hidden>
                     <div class="preview-heading"><span>Preview</span><span id="preview-mode">Rendered live</span></div>
                     <div class="description" id="description-preview"></div>
                   </section>
                 </div>
               </section>
-              <section class="detail-section" id="subtask-section">
+              <section class="detail-section">
                 <div class="section-heading"><h3>Subtasks</h3><span class="count" id="subtask-count"></span><span class="sp"></span><span class="k"><kbd data-k="S">S</kbd></span></div>
                 <div class="progress" id="subtask-progress" hidden><i></i></div>
                 <div class="subtask-list" id="subtask-list"></div>
@@ -759,7 +756,7 @@
       </div>
     </main>
 
-    <footer class="key-bar" id="key-bar" aria-label="Keys for where you are">
+    <footer class="key-bar" aria-label="Keys for where you are">
       <span class="key-context" id="key-context">List</span>
       <div class="key-list" id="key-list"></div>
       <div class="key-tools">
@@ -810,7 +807,7 @@
   <div class="modal-backdrop" id="sort-backdrop">
     <div class="due-modal narrow" role="dialog" aria-modal="true" aria-labelledby="sort-title" aria-describedby="sort-view-name">
       <div class="modal-head"><h2 id="sort-title">Sort by</h2><p id="sort-view-name"></p></div>
-      <div class="due-choices sort-choices" role="menu">
+      <div class="due-choices" role="menu">
         <button type="button" tabindex="-1" role="menuitemradio" data-sort-choice="due"><span class="lb">Due date</span><kbd data-k="D">D</kbd></button>
         <button type="button" tabindex="-1" role="menuitemradio" data-sort-choice="priority"><span class="lb">Priority</span><kbd data-k="P">P</kbd></button>
         <button type="button" tabindex="-1" role="menuitemradio" data-sort-choice="title"><span class="lb">Title</span><kbd data-k="T">T</kbd></button>
@@ -848,12 +845,12 @@
     {"imports":{"fractional-indexing":"/src/fractional-indexing.js"}}
   </script>
   <script type="module">
-    import { canNestTask, dueKeepingTime, todoistDueOf, isCurrentTaskSelection, isCurrentTaskTarget, isCompleteProjectOrderView, isTaskInProject, filterTasksByWorkspaceAndQuery, includeTaskDescendants, makeSiblingReorder, orderTaskTree, orderTasksByDayOrder, dueDateKeyForRelativeLabel, todoistDueDateKey, dueStateForDateKey, refreshTaskDueStates, projectVisibleTree, reconcileTaskSelection, removeTaskSelectionIds, retainExistingTaskIds, sameTaskSiblingGroup, selectedTaskRoots, selectionAfterRemoval, selectionIndexAfterMove, resolveStoredView, sortVisibleTasks, setTaskAncestorCompletion, setTaskSubtreeCompletion, swapSiblingTaskOrder, taskDeletionClosure, taskRootsForDeletedProjects, taskRootsForDeletedSections, taskParentOverridesForDelta, taskDepth, taskOutdentDestination, taskParentIdsWithChildren, taskRangeIds, taskSubtreeIds, taskSubtreeIdsByRoot, validTaskNestTargets } from "/src/task-view.js";
+    import { canNestTask, dueKeepingTime, todoistDueOf, isCurrentTaskSelection, isCurrentTaskTarget, isCompleteProjectOrderView, isTaskInProject, filterTasksByWorkspaceAndQuery, includeTaskDescendants, makeSiblingReorder, orderTaskTree, orderTasksByDayOrder, dueDateKeyForRelativeLabel, todoistDueDateKey, dueStateForDateKey, refreshTaskDueStates, projectVisibleTree, reconcileTaskSelection, removeTaskSelectionIds, retainExistingTaskIds, sameTaskSiblingGroup, selectedTaskRoots, selectionAfterRemoval, selectionIndexAfterMove, resolveStoredView, sortVisibleTasks, setTaskAncestorCompletion, setTaskSubtreeCompletion, taskDeletionClosure, taskRootsForDeletedProjects, taskRootsForDeletedSections, taskParentOverridesForDelta, taskDepth, taskOutdentDestination, taskParentIdsWithChildren, taskRangeIds, taskSubtreeIds, taskSubtreeIdsByRoot, validTaskNestTargets } from "/src/task-view.js";
     import { createTaskActionGate } from "/src/task-action-gate.js";
     import { OrderLockUnavailableError, withCrossTabOrderLock, withLocalOrderLock } from "/src/cross-tab-lock.js";
     import { createSyncCoordinator } from "/src/sync-coordinator.js";
     import { addTaskImageAttachment, applyTaskNoteDeltas, isSupportedRasterImageType, noteImageAttachmentsByItem, removeTaskImageAttachment, taskNoteDeltasNeedFullSync } from "/src/task-attachments.js";
-    import { renderMarkdown } from "/src/markdown.js";
+    import { escapeHtml, renderMarkdown } from "/src/markdown.js";
     import { hasSyncToken, isPerformedSyncFailure, readOrderSyncToken, readSyncToken, requiresFullSyncAfterCompletionChange, requiresSyncCatchup } from "/src/sync-token.js";
     import { backgroundSyncAction, createCoalescedSyncRunner } from "/src/sync-runtime.js";
     import { applyProjectTaskMove, applyTaskDueChange, applyTaskHierarchyMove, applyTaskOrderKeys, applyTodoistProjectDelta, applyTodoistSectionDeltas, deletedTodoistProjectIds, discardTaskEdits, isRecurringTaskCompletion, isTaskCompletionStateCurrent, reconcileTodoistProjectSnapshot, restoreMissingTasks, restoreTaskOrderFields, restoreTaskSnapshots, setTaskAttachment, retainOmittedTaskFields, retainPendingCreates, retryablePendingTaskUpdates } from "/src/task-mutations.js";
@@ -1015,6 +1012,7 @@
       place: null,
       placeReplacement: null,
       storedViewPending: true,
+      viewLanding: false,
       booting: true,
       captureOpen: false,
       captureSaving: false,
@@ -1707,10 +1705,6 @@
       return null;
     }
 
-    function escapeHtml(value) {
-      return String(value ?? "").replace(/[&<>'"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#039;", '"': "&quot;" }[character]));
-    }
-
     function escapeAttr(value) {
       return escapeHtml(value).replace(/`/g, "&#096;");
     }
@@ -1752,50 +1746,58 @@
       }
     }
 
+    function mapTodoistItem(item, projectId, projectMeta, projectName, attachments = []) {
+      const dueDateKey = todoistDueDateKey(item.due, state.todoistTimeZone);
+      const dueState = dueStateForDateKey(dueDateKey, Boolean(item.due?.is_recurring), new Date(), state.todoistTimeZone);
+      return {
+        id: item.id,
+        title: item.content ?? "",
+        projectId,
+        projectOrderKey: projectMeta?.orderKey ?? null,
+        projectChildOrder: projectMeta?.childOrder ?? null,
+        projectOrderParentId: projectMeta?.parentId ?? null,
+        sectionId: item.section_id ?? null,
+        sectionOrder: state.sectionOrders.get(item.section_id) ?? null,
+        sectionOrderKey: state.sectionOrderKeys.get(item.section_id) ?? null,
+        orderKey: typeof item.order_key === "string" ? item.order_key : null,
+        project: projectName ?? "Inbox",
+        parentId: item.parent_id ?? null,
+        due: dueState.due,
+        dueDateKey,
+        dueClass: dueState.dueClass,
+        recurring: Boolean(item.due?.is_recurring),
+        dueHasTime: typeof item.due?.date === "string" && item.due.date.includes("T"),
+        todoistDue: todoistDueOf(item.due),
+        dayOrder: typeof item.day_order === "number" ? item.day_order : null,
+        addedAt: item.added_at ?? null,
+        priority: item.priority ?? 1,
+        completed: Boolean(item.checked),
+        workspace: "Personal",
+        description: item.description ?? "",
+        childOrder: typeof item.child_order === "number" ? item.child_order : null,
+        subtasks: [],
+        attachments,
+        attachment: null
+      };
+    }
+
     function mapTodoistTasks(payload) {
       updateTodoistTimeZone(payload.user);
       const projects = payload.projects ?? [];
-      const projectNames = new Map(projects.map(project => [project.id, project.name]));
-      const projectsById = new Map(projects.map(project => [project.id, project]));
+      const projectsById = new Map(projects.map(project => [project.id, {
+        name: project.name,
+        orderKey: typeof project.order_key === "string" ? project.order_key : null,
+        childOrder: typeof project.child_order === "number" ? project.child_order : null,
+        parentId: project.parent_id ?? null
+      }]));
       const inboxProject = projects.find(project => project.name?.toLowerCase() === "inbox");
-      const notes = payload.notes ?? [];
-      const attachmentsByItem = noteImageAttachmentsByItem(notes);
+      const attachmentsByItem = noteImageAttachmentsByItem(payload.notes ?? []);
       const mapped = (payload.items ?? [])
         .filter(item => item && !item.is_deleted)
         .map(item => {
           const projectId = item.project_id ?? inboxProject?.id ?? null;
-          const dueDateKey = todoistDueDateKey(item.due, state.todoistTimeZone);
-          const dueState = dueStateForDateKey(dueDateKey, Boolean(item.due?.is_recurring), new Date(), state.todoistTimeZone);
-          return {
-            id: item.id,
-            title: item.content ?? "",
-            projectId,
-            projectOrderKey: typeof projectsById.get(projectId)?.order_key === "string" ? projectsById.get(projectId).order_key : null,
-            projectChildOrder: typeof projectsById.get(projectId)?.child_order === "number" ? projectsById.get(projectId).child_order : null,
-            projectOrderParentId: projectsById.get(projectId)?.parent_id ?? null,
-            sectionId: item.section_id ?? null,
-            sectionOrder: state.sectionOrders.get(item.section_id) ?? null,
-            sectionOrderKey: state.sectionOrderKeys.get(item.section_id) ?? null,
-            orderKey: typeof item.order_key === "string" ? item.order_key : null,
-            project: projectNames.get(projectId) ?? "Inbox",
-            parentId: item.parent_id ?? null,
-            due: dueState.due,
-            dueDateKey,
-            dueClass: dueState.dueClass,
-            recurring: Boolean(item.due?.is_recurring),
-            dueHasTime: typeof item.due?.date === "string" && item.due.date.includes("T"),
-            todoistDue: todoistDueOf(item.due),
-            dayOrder: typeof item.day_order === "number" ? item.day_order : null,
-            addedAt: item.added_at ?? null,
-            priority: item.priority ?? 1,
-            completed: Boolean(item.checked),
-            workspace: "Personal",
-            description: item.description ?? "",
-            childOrder: typeof item.child_order === "number" ? item.child_order : null,
-            subtasks: [],
-            attachments: attachmentsByItem.get(item.id) ?? [],
-            attachment: null
-          };
+          const projectMeta = projectsById.get(projectId);
+          return mapTodoistItem(item, projectId, projectMeta, projectMeta?.name, attachmentsByItem.get(item.id) ?? []);
         });
       return orderTaskTree(mapped);
     }
@@ -1974,38 +1976,7 @@
         if (!item || !item.id) continue;
         if (item.is_deleted || deletedTaskIds.has(item.id)) continue;
         const projectId = item.project_id ?? inboxProjectId ?? null;
-        const dueDateKey = todoistDueDateKey(item.due, state.todoistTimeZone);
-        const dueState = dueStateForDateKey(dueDateKey, Boolean(item.due?.is_recurring), new Date(), state.todoistTimeZone);
-        const mapped = {
-          id: item.id,
-          title: item.content ?? "",
-          projectId,
-          projectOrderKey: state.projectsById.get(projectId)?.orderKey ?? null,
-          projectChildOrder: state.projectsById.get(projectId)?.childOrder ?? null,
-          projectOrderParentId: state.projectsById.get(projectId)?.parentId ?? null,
-          sectionId: item.section_id ?? null,
-          sectionOrder: state.sectionOrders.get(item.section_id) ?? null,
-          sectionOrderKey: state.sectionOrderKeys.get(item.section_id) ?? null,
-          orderKey: typeof item.order_key === "string" ? item.order_key : null,
-          project: projectNames.get(projectId) ?? "Inbox",
-          parentId: item.parent_id ?? null,
-          due: dueState.due,
-          dueDateKey,
-          dueClass: dueState.dueClass,
-          recurring: Boolean(item.due?.is_recurring),
-            dueHasTime: typeof item.due?.date === "string" && item.due.date.includes("T"),
-            todoistDue: todoistDueOf(item.due),
-          dayOrder: typeof item.day_order === "number" ? item.day_order : null,
-          addedAt: item.added_at ?? null,
-          priority: item.priority ?? 1,
-          completed: Boolean(item.checked),
-          workspace: "Personal",
-          description: item.description ?? "",
-          childOrder: typeof item.child_order === "number" ? item.child_order : null,
-          subtasks: [],
-          attachments: [],
-          attachment: null
-        };
+        const mapped = mapTodoistItem(item, projectId, state.projectsById.get(projectId), projectNames.get(projectId));
         const previous = taskById.get(item.id);
         if (previous) {
           const localUpdates = { ...(previous.keydoSendingUpdates || {}), ...(previous.keydoPendingUpdates || {}) };
@@ -2092,6 +2063,42 @@
       }
     }
 
+    function readStoredSyncToken() {
+      try { return sessionStorage.getItem("keydo.syncToken"); } catch { return null; }
+    }
+
+    function writeStoredSyncToken(token) {
+      if (!token) return;
+      try { sessionStorage.setItem("keydo.syncToken", token); } catch {}
+    }
+
+    async function refreshOrMarkUncertain(options = {}) {
+      const refreshed = await refreshFromSync(options);
+      if (!refreshed) state.orderSyncUncertain = true;
+      return refreshed;
+    }
+
+    async function flushPendingTaskEdits(targetTasks) {
+      const saved = await Promise.all(targetTasks.map(async item => {
+        window.clearTimeout(item.keydoSaveTimer);
+        return flushTaskUpdates(item);
+      }));
+      return saved.every(Boolean);
+    }
+
+    async function runWithOrderLockToken(token, readOnly, operation) {
+      const previousToken = state.orderLockToken;
+      const previousReadOnly = state.orderLockReadOnly;
+      state.orderLockToken = token;
+      state.orderLockReadOnly = readOnly;
+      try {
+        return await operation();
+      } finally {
+        state.orderLockToken = previousToken;
+        state.orderLockReadOnly = previousReadOnly;
+      }
+    }
+
     async function refreshFromSync(options = {}) {
       const runSync = () => syncCoordinator.withSync(async () => {
         const releaseActions = options.background ? taskActionGate.pauseIfIdle() : taskActionGate.pause();
@@ -2158,8 +2165,7 @@
       // throws; optimistic state stands when the refresh fails.
       if (!state.liveTodoist) return false;
       try {
-        let storedSyncToken = null;
-        try { storedSyncToken = sessionStorage.getItem("keydo.syncToken"); } catch {}
+        const storedSyncToken = readStoredSyncToken();
         const response = await todoistFetch("/api/todoist/sync", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -2185,9 +2191,7 @@
           // note or timezone change that made it necessary.
           return await performRefreshFromSync({ ...options, full: true });
         }
-        if (payload.sync_token) {
-          try { sessionStorage.setItem("keydo.syncToken", payload.sync_token); } catch {}
-        }
+        writeStoredSyncToken(payload.sync_token);
         if (requiresSyncCatchup(payload)) {
           const catchupCount = options.fullSyncCatchups ?? 0;
           if (catchupCount >= 2) return false;
@@ -2221,7 +2225,7 @@
       const previous = taskMutationQueues.get(taskId) ?? Promise.resolve();
       const runMutation = async () => {
         if (task.keydoDeleted) throw new Error("Todoist task was deleted");
-        const syncToken = readOrderSyncToken(action, () => sessionStorage.getItem("keydo.syncToken"));
+        const syncToken = readOrderSyncToken(action, readStoredSyncToken);
         const response = await todoistFetch(`/api/todoist/tasks/${encodeURIComponent(taskId)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -2266,7 +2270,7 @@
     async function persistTaskOrderKeys(updates) {
       if (!state.liveTodoist) return;
       return syncCoordinator.withSerializedMutation(async () => {
-        const syncToken = readOrderSyncToken("reorder", () => sessionStorage.getItem("keydo.syncToken"));
+        const syncToken = readOrderSyncToken("reorder", readStoredSyncToken);
         const response = await todoistFetch("/api/todoist/task-order", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -2359,49 +2363,37 @@
         // in-memory list from the demo placeholders, and replacing the list
         // with a delta wipes every task (incremental items is [] when nothing
         // changed). The fresh token is stored for later incremental use.
-        const payload = await withCrossTabOrderLock(async token => {
-          const previousToken = state.orderLockToken;
-          const previousReadOnly = state.orderLockReadOnly;
-          state.orderLockToken = token;
-          state.orderLockReadOnly = true;
-          try {
-            const syncResponse = await todoistFetch("/api/todoist/sync", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ syncToken: "*", resourceTypes: ["projects", "sections", "items", "labels", "notes", "user"] })
-            }, true);
-            if (!syncResponse.ok) throw new Error("Sync request failed");
-            const payload = await syncResponse.json();
-            if (!Array.isArray(payload.items) || !hasSyncToken(payload)) throw new Error("Sync response is missing its items resource or sync token");
-            if (payload.full_sync || !state.liveTodoist) {
-              const projectSnapshot = reconcileTodoistProjectSnapshot(state.projectsById, state.projectId, payload.projects ?? []);
-              state.projectsById = projectSnapshot.projectsById;
-              state.projectId = projectSnapshot.selectedProjectId;
-              state.project = projectSnapshot.selectedProject;
-              replaceTodoistSections(payload.sections);
-              state.inboxProjectId = (payload.projects ?? []).find(project => project.name?.toLowerCase() === "inbox")?.id ?? null;
-              tasks = mapTodoistTasks(payload);
-              state.liveTodoist = true;
-              state.selectedId = tasks[0]?.id ?? null;
-              state.selected.clear();
-              resetSelectionRange(state.selectedId);
-              state.detailEditing = false;
-              render();
-            } else {
-              state.liveTodoist = true;
-              mergeTodoistDelta(payload);
-            }
-            if (payload.sync_token) {
-              try { sessionStorage.setItem("keydo.syncToken", payload.sync_token); } catch {}
-            }
-            return payload;
-          } finally {
-            state.orderLockToken = previousToken;
-            state.orderLockReadOnly = previousReadOnly;
+        const payload = await withCrossTabOrderLock(token => runWithOrderLockToken(token, true, async () => {
+          const syncResponse = await todoistFetch("/api/todoist/sync", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ syncToken: "*", resourceTypes: ["projects", "sections", "items", "labels", "notes", "user"] })
+          }, true);
+          if (!syncResponse.ok) throw new Error("Sync request failed");
+          const payload = await syncResponse.json();
+          if (!Array.isArray(payload.items) || !hasSyncToken(payload)) throw new Error("Sync response is missing its items resource or sync token");
+          if (payload.full_sync || !state.liveTodoist) {
+            const projectSnapshot = reconcileTodoistProjectSnapshot(state.projectsById, state.projectId, payload.projects ?? []);
+            state.projectsById = projectSnapshot.projectsById;
+            state.projectId = projectSnapshot.selectedProjectId;
+            state.project = projectSnapshot.selectedProject;
+            replaceTodoistSections(payload.sections);
+            state.inboxProjectId = (payload.projects ?? []).find(project => project.name?.toLowerCase() === "inbox")?.id ?? null;
+            tasks = mapTodoistTasks(payload);
+            state.liveTodoist = true;
+            state.selectedId = tasks[0]?.id ?? null;
+            state.selected.clear();
+            resetSelectionRange(state.selectedId);
+            state.detailEditing = false;
+            render();
+          } else {
+            state.liveTodoist = true;
+            mergeTodoistDelta(payload);
           }
-        });
-        if (requiresSyncCatchup(payload) && !await refreshFromSync()) {
-          state.orderSyncUncertain = true;
+          writeStoredSyncToken(payload.sync_token);
+          return payload;
+        }));
+        if (requiresSyncCatchup(payload) && !await refreshOrMarkUncertain()) {
           throw new Error("Initial Todoist sync could not catch up from its full snapshot");
         }
         setConnectionStatus("Synced · Todoist");
@@ -2436,10 +2428,14 @@
       }
       const workspaceTasks = filterTasksByWorkspaceAndQuery(tasks, state.workspace, query);
       if (query) return workspaceTasks;
-      const matching = workspaceTasks.filter(task => {
-        const viewMatch = state.view === "today" ? (task.due === "Today" || task.dueClass === "overdue") && !task.completed : state.view === "inbox" ? isTaskInProject(task, state.inboxProjectId, "Inbox") && !task.completed : state.view === "upcoming" ? task.due !== "Today" && task.due !== "No date" && task.dueClass !== "overdue" && !task.completed : state.view === "priority" ? task.priority >= 3 && !task.completed : state.view === "completed" ? task.completed : state.view === "project" ? isTaskInProject(task, state.projectId, state.project) && !task.completed : true;
-        return viewMatch;
-      });
+      const matching = workspaceTasks.filter(task =>
+        state.view === "today" ? (task.due === "Today" || task.dueClass === "overdue") && !task.completed
+          : state.view === "inbox" ? isTaskInProject(task, state.inboxProjectId, "Inbox") && !task.completed
+          : state.view === "upcoming" ? task.due !== "Today" && task.due !== "No date" && task.dueClass !== "overdue" && !task.completed
+          : state.view === "priority" ? task.priority >= 3 && !task.completed
+          : state.view === "project" ? isTaskInProject(task, state.projectId, state.project) && !task.completed
+          : true
+      );
       lastViewMatchIds = new Set(matching.map(task => task.id));
       const withChildren = ["today", "upcoming", "priority"].includes(state.view)
         ? includeTaskDescendants(workspaceTasks, matching)
@@ -2545,7 +2541,7 @@
           showProject ? `<span class="task-project"><span class="dot" style="color:${projectColor(task.project, task.projectId)}"></span><span>${escapeHtml(task.project)}</span></span>` : "",
           `<span class="task-due ${escapeAttr(task.dueClass ?? "")} ${task.due === "Today" ? "today" : ""}"${hasDate ? ` aria-label="${task.dueClass === "overdue" ? "Overdue: " : ""}${escapeAttr(task.due)}"` : ""}>${hasDate ? escapeHtml(task.due) : ""}</span>`
         ].join("");
-        return `${heading}<article class="task-row depth-${depth} ${selected ? "selected" : ""} ${collapsed ? "collapsed" : ""} ${task.completed && !task.pendingReopen ? "completed" : ""} ${bulkSelected ? "bulk-selected" : ""} ${task.id === state.moveTargetId ? "move-target" : ""} ${task.id === state.moveFromId ? "move-source" : ""}" style="--task-depth: ${depth}" role="listitem" aria-current="${selected}" data-task-id="${escapeAttr(task.id)}" data-index="${index}" tabindex="${selected ? 0 : -1}">
+        return `${heading}<article class="task-row depth-${depth} ${selected ? "selected" : ""} ${task.completed && !task.pendingReopen ? "completed" : ""} ${bulkSelected ? "bulk-selected" : ""} ${task.id === state.moveTargetId ? "move-target" : ""} ${task.id === state.moveFromId ? "move-source" : ""}" style="--task-depth: ${depth}" role="listitem" aria-current="${selected}" data-task-id="${escapeAttr(task.id)}" data-index="${index}" tabindex="${selected ? 0 : -1}">
           ${parentIdsWithChildren.has(task.id) ? `<button class="tree-toggle" type="button" tabindex="-1" data-collapse="${escapeAttr(task.id)}" aria-label="${collapsed ? "Expand" : "Collapse"} subtasks of ${escapeAttr(task.title)}" aria-expanded="${!collapsed}">${icon("chev")}</button>` : `<span class="tree-toggle" aria-hidden="true"></span>`}
           <button class="select-box" type="button" tabindex="-1" aria-label="Select ${escapeAttr(task.title)}" aria-pressed="${bulkSelected}" data-select="${escapeAttr(task.id)}">${icon("check")}</button>
           <button class="complete-button p${task.priority} ${pulseIds.has(task.id) ? "pulse" : ""}" type="button" tabindex="-1" title="${priorityLabel(task.priority)}" aria-label="${task.pendingReopen ? "Retry reopening subtasks of" : task.completed ? "Reopen" : "Complete"} ${escapeAttr(task.title)} · ${priorityLabel(task.priority)}" data-complete="${escapeAttr(task.id)}">${icon("check")}</button>
@@ -2602,13 +2598,11 @@
       sortButton.classList.toggle("sorted", isCustomSort());
       sortButton.title = `Sort this view · ${sortDescription()}`;
       renderSidebar();
-      document.querySelectorAll(".nav-item, .view-switcher button").forEach(button => {
+      document.querySelectorAll(".nav-item").forEach(button => {
         const isProjectButton = Boolean(button.dataset.project);
-        const isWorkspaceButton = Boolean(button.dataset.workspace);
-        const viewActive = !searching && button.dataset.view === state.view && !isProjectButton && !isWorkspaceButton;
+        const viewActive = !searching && button.dataset.view === state.view && !isProjectButton;
         const projectActive = searching ? false : button.dataset.projectId ? button.dataset.projectId === state.projectId && state.view === "project" : button.dataset.project === state.project && state.view === "project";
-        const workspaceActive = button.dataset.workspace === state.workspace;
-        button.classList.toggle("active", viewActive || projectActive || workspaceActive);
+        button.classList.toggle("active", viewActive || projectActive);
         if (button.dataset.view) button.setAttribute("aria-current", viewActive ? "page" : "false");
       });
     }
@@ -2625,7 +2619,6 @@
       if (!task) return;
       const richDescription = /(\*\*|__|`|^[-*] |^#+ |^(?:---+|___+)$|(?:^|[^!])\[[^\]]+\]\()/m.test(task.description);
       const showPreview = state.notesPreviewOverride ?? richDescription;
-      document.querySelector(".detail-columns").classList.toggle("preview-visible", showPreview);
       document.getElementById("notes-preview").hidden = !showPreview;
       const toggle = document.getElementById("toggle-notes-width");
       toggle.textContent = showPreview ? "Hide preview" : "Show preview";
@@ -2703,14 +2696,14 @@
       progress.firstElementChild.style.width = subtasks.length ? `${(finished / subtasks.length) * 100}%` : "0";
       document.getElementById("subtask-list").innerHTML = subtasks.map(item => item.id
         ? `<button class="subtask ${item.completed ? "done" : ""}" type="button" data-subtask="${escapeAttr(item.id)}" tabindex="-1"><span class="complete-button p${item.priority ?? 1}" data-complete-subtask="${escapeAttr(item.id)}" title="${item.completed ? "Reopen" : "Complete"}">${icon("check")}</span><span class="t">${escapeHtml(item.title)}</span>${item.due && item.due !== "No date" && !item.completed ? `<span class="due">${escapeHtml(item.due)}</span>` : ""}</button>`
-        : `<div class="subtask plain ${item.completed ? "done" : ""}"><span class="bullet" aria-hidden="true">•</span><span class="t">${escapeHtml(item.title)}</span></div>`).join("");
+        : `<div class="subtask ${item.completed ? "done" : ""}"><span class="bullet" aria-hidden="true">•</span><span class="t">${escapeHtml(item.title)}</span></div>`).join("");
       document.getElementById("subtask-create-input").tabIndex = state.detailEditing && active ? 0 : -1;
     }
 
     function render() {
       // Re-rendering replaces the rows, which drops focus to the page. Keep
       // it on the selected row when it was in the list, but never take it
-      // from an input, the detail room or a dialog.
+      // from an input, the details pane or a dialog.
       const active = document.activeElement;
       const listHadFocus = active === document.body || Boolean(active?.closest?.(".task-row"));
       renderTaskList();
@@ -2746,7 +2739,7 @@
 
     function focusCurrentTaskContext() {
       if (state.captureOpen) captureInput.focus({ preventScroll: true });
-      else if (state.detailEditing) document.getElementById("detail-pane").focus({ preventScroll: true });
+      else if (state.detailEditing) detailPane.focus({ preventScroll: true });
       else focusSelectedTask(false);
     }
 
@@ -2803,18 +2796,7 @@
     async function withTaskOrderLock(operation, { silent = false, readOnly = false } = {}) {
       try {
         if (!state.liveTodoist) return await withLocalOrderLock(operation);
-        return await withCrossTabOrderLock(async token => {
-          const previousToken = state.orderLockToken;
-          const previousReadOnly = state.orderLockReadOnly;
-          state.orderLockToken = token;
-          state.orderLockReadOnly = readOnly;
-          try {
-            return await operation();
-          } finally {
-            state.orderLockToken = previousToken;
-            state.orderLockReadOnly = previousReadOnly;
-          }
-        });
+        return await withCrossTabOrderLock(token => runWithOrderLockToken(token, readOnly, operation));
       } catch (error) {
         if (!(error instanceof OrderLockUnavailableError)) throw error;
         if (!silent) showToast("Shared task sync is unavailable · try again");
@@ -2883,7 +2865,7 @@
             state.selectedId = returnId;
             state.detailReturnId = null;
             render();
-            document.getElementById("detail-pane").focus({ preventScroll: true });
+            detailPane.focus({ preventScroll: true });
             return;
           }
           leaveDetail();
@@ -2908,8 +2890,7 @@
             noteCompletion(taskId, false);
             exitKinds.set(taskId, "sooner");
             render();
-            const refreshed = await refreshFromSync({ full: true });
-            if (!refreshed) state.orderSyncUncertain = true;
+            const refreshed = await refreshOrMarkUncertain({ full: true });
             showToast(refreshed ? "Task reopened in Todoist" : "Task reopened · active list will refresh on sync");
           } catch (error) {
             await refreshFromSync({ full: true });
@@ -2949,11 +2930,7 @@
       }
       if (state.liveTodoist) {
         const pendingTasks = tasks.filter(item => previous ? item.id === taskId : subtreeIds.has(item.id));
-        const saved = await Promise.all(pendingTasks.map(async item => {
-          window.clearTimeout(item.keydoSaveTimer);
-          return flushTaskUpdates(item);
-        }));
-        if (saved.some(result => !result)) {
+        if (!await flushPendingTaskEdits(pendingTasks)) {
           releaseAction();
           showToast("Save your edits before completing this task");
           return;
@@ -2995,8 +2972,7 @@
           setTaskAncestorCompletion(tasks, taskId, false);
         }
         render();
-        const refreshed = await refreshFromSync({ full: requiresFullSyncAfterCompletionChange(completed) });
-        if (!refreshed) state.orderSyncUncertain = true;
+        const refreshed = await refreshOrMarkUncertain({ full: requiresFullSyncAfterCompletionChange(completed) });
         if (isRecurringTaskCompletion(task, completed)) {
           // Closing a recurring task schedules its next occurrence instead of
           // leaving it completed. If refresh failed, undo the optimistic mark
@@ -3018,9 +2994,8 @@
         noteCompletion(taskId, previous);
         reclaimSelection(taskId);
         render();
-        const refreshed = await refreshFromSync({ full: true });
+        const refreshed = await refreshOrMarkUncertain({ full: true });
         if (!refreshed) {
-          state.orderSyncUncertain = true;
           for (const item of tasks) {
             if (previousCompletion.has(item.id)) item.completed = previousCompletion.get(item.id);
           }
@@ -3125,16 +3100,9 @@
       if (!releaseAction) {
         return "refused";
       }
-      if (state.liveTodoist) {
-        const pendingTasks = tasks.filter(item => subtreeIds.has(item.id));
-        const saved = await Promise.all(pendingTasks.map(async item => {
-          window.clearTimeout(item.keydoSaveTimer);
-          return flushTaskUpdates(item);
-        }));
-        if (saved.some(result => !result)) {
-          releaseAction();
-          return "refused";
-        }
+      if (state.liveTodoist && !await flushPendingTaskEdits(tasks.filter(item => subtreeIds.has(item.id)))) {
+        releaseAction();
+        return "refused";
       }
       const previousSelectedId = state.selectedId;
       const removedTasks = tasks.map((item, index) => ({ item, index })).filter(entry => subtreeIds.has(entry.item.id));
@@ -3160,13 +3128,11 @@
         for (const id of confirmedDeletionIds) state.selected.delete(id);
         render();
         refocusIfIdle();
-        const refreshed = await refreshFromSync();
-        if (!refreshed) state.orderSyncUncertain = true;
+        const refreshed = await refreshOrMarkUncertain();
         showToast(refreshed ? `Deleted “${task.title}” in Todoist` : `Deleted “${task.title}” in Todoist · sync refresh unavailable; order is uncertain`, { undo: false });
       } catch {
         tasks = orderTaskTree(restoreMissingTasks(tasks, removedTasks));
-        const refreshed = await refreshFromSync({ full: true });
-        if (!refreshed) state.orderSyncUncertain = true;
+        const refreshed = await refreshOrMarkUncertain({ full: true });
         if (refreshed) {
           const taskIds = new Set(tasks.map(item => item.id));
           for (const id of removedSelection) {
@@ -3191,9 +3157,9 @@
       return outcome;
     }
 
-    async function moveHierarchy(direction, retried = false, requestedTaskId = state.selectedId) {
+    async function moveHierarchy(direction, requestedTaskId = state.selectedId) {
       if (sortBlocksStructuralMove()) return;
-      return withTaskOrderLock(() => moveHierarchyWithLock(direction, retried, requestedTaskId));
+      return withTaskOrderLock(() => moveHierarchyWithLock(direction, requestedTaskId));
     }
 
     function taskPlacementSnapshots(taskIds) {
@@ -3214,22 +3180,69 @@
           sectionOrder: task.sectionOrder ?? null,
           sectionOrderKey: task.sectionOrderKey ?? null,
           orderKey: task.orderKey ?? null,
-          childOrder: task.childOrder ?? null
+          childOrder: task.childOrder ?? null,
+          dayOrder: task.dayOrder ?? null
         }] : [];
       });
     }
 
-    async function moveHierarchyWithLock(direction, retried = false, requestedTaskId = state.selectedId) {
+    async function executeStructuralMove({ task, destination, lockIds, demoMessage, syncingMessage, applyOptimistic, beforeRender, focusAfter = true, reclaimOnFail = false }) {
+      const releaseAction = state.liveTodoist ? taskActionGate.acquire(lockIds) : () => {};
+      if (!releaseAction) {
+        showToast("Wait for the current task change to finish");
+        return;
+      }
+      const previousSubtree = taskPlacementSnapshots(taskSubtreeIds(tasks, task.id));
+      clearUndo();
+      applyOptimistic();
+      beforeRender?.();
+      render();
+      if (focusAfter) focusSelectedTask();
+      if (!state.liveTodoist) {
+        showToast(demoMessage);
+        releaseAction();
+        return;
+      }
+      state.orderMutationPending = true;
+      showToast(syncingMessage);
+      try {
+        await persistTaskMutation(task, "move", { destination });
+        clearUndo();
+        applyOptimistic();
+        render();
+        if (focusAfter) focusSelectedTask();
+        const refreshed = await refreshOrMarkUncertain();
+        showToast(refreshed ? "Saved to Todoist" : "Saved · Todoist order refresh unavailable");
+      } catch {
+        restoreTaskSnapshots(tasks, previousSubtree);
+        tasks = orderTaskTree(tasks);
+        if (reclaimOnFail) reclaimSelection(task.id);
+        render();
+        const refreshed = await refreshOrMarkUncertain({ full: true });
+        if (!refreshed) {
+          restoreTaskSnapshots(tasks, previousSubtree);
+          tasks = orderTaskTree(tasks);
+          render();
+          if (focusAfter) focusSelectedTask();
+        }
+        showToast(refreshed ? "Move reloaded from Todoist after the save failed" : "Todoist move failed · local change reverted");
+      } finally {
+        state.orderMutationPending = false;
+        releaseAction();
+      }
+    }
+
+    async function moveHierarchyWithLock(direction, requestedTaskId = state.selectedId) {
       if (!canEditTaskOrder()) {
         showToast("Press R to open this task's complete project list, then retry");
         return;
       }
-      if (state.orderMutationPending && !retried) {
+      if (state.orderMutationPending) {
         showToast("Wait for the current order change to finish");
         return;
       }
       if (!await ensureTaskOrderKnown()) return;
-      if (state.orderMutationPending && !retried) {
+      if (state.orderMutationPending) {
         showToast("Wait for the current order change to finish");
         return;
       }
@@ -3262,49 +3275,14 @@
           showToast("Wait for task creation before changing the hierarchy");
           return;
         }
-        const releaseAction = state.liveTodoist ? taskActionGate.acquire([...taskSubtreeIds(tasks, task.id), previous.id]) : () => {};
-        if (!releaseAction) {
-          showToast("Wait for the current task change to finish");
-          return;
-        }
-        const previousSubtree = taskPlacementSnapshots(taskSubtreeIds(tasks, task.id));
-        if (state.liveTodoist) state.orderMutationPending = true;
-        clearUndo();
-        tasks = orderTaskTree(applyTaskHierarchyMove(tasks, task.id, previous.id));
-        render();
-        focusSelectedTask();
-        if (!state.liveTodoist) {
-          showToast(`Nested under “${previous.title}” · demo mode`);
-          releaseAction();
-          return;
-        }
-        showToast(`Nested under “${previous.title}” · syncing to Todoist`);
-        try {
-          await persistTaskMutation(task, "move", { destination: { parent_id: previous.id } });
-          clearUndo();
-          tasks = orderTaskTree(applyTaskHierarchyMove(tasks, task.id, previous.id));
-          render();
-          focusSelectedTask();
-          const refreshed = await refreshFromSync();
-          if (!refreshed) state.orderSyncUncertain = true;
-          showToast(refreshed ? "Saved to Todoist" : "Saved · Todoist order refresh unavailable");
-        } catch {
-          restoreTaskSnapshots(tasks, previousSubtree);
-          tasks = orderTaskTree(tasks);
-          render();
-          const refreshed = await refreshFromSync({ full: true });
-          if (!refreshed) state.orderSyncUncertain = true;
-          if (!refreshed) {
-            restoreTaskSnapshots(tasks, previousSubtree);
-            tasks = orderTaskTree(tasks);
-            render();
-            focusSelectedTask();
-          }
-          showToast(refreshed ? "Move reloaded from Todoist after the save failed" : "Todoist move failed · local change reverted");
-        } finally {
-          state.orderMutationPending = false;
-          releaseAction();
-        }
+        await executeStructuralMove({
+          task,
+          destination: { parent_id: previous.id },
+          lockIds: [...taskSubtreeIds(tasks, task.id), previous.id],
+          demoMessage: `Nested under “${previous.title}” · demo mode`,
+          syncingMessage: `Nested under “${previous.title}” · syncing to Todoist`,
+          applyOptimistic: () => { tasks = orderTaskTree(applyTaskHierarchyMove(tasks, task.id, previous.id)); }
+        });
         return;
       }
       if (direction === "left") {
@@ -3316,65 +3294,23 @@
           showToast("Wait for task creation before changing the hierarchy");
           return;
         }
-        const releaseAction = state.liveTodoist ? taskActionGate.acquire(taskSubtreeIds(tasks, task.id)) : () => {};
-        if (!releaseAction) {
-          showToast("Wait for the current task change to finish");
-          return;
-        }
-        const previousParentId = task.parentId;
-        const previousSubtree = taskPlacementSnapshots(taskSubtreeIds(tasks, task.id));
         // One level up the ancestor chain. Todoist's move endpoint treats a
         // null parent_id as "no destination" (400), so fully un-nesting goes
         // through the current project instead.
-        const grandparentId = tasks.find(item => item.id === previousParentId)?.parentId ?? null;
-        if (state.liveTodoist) state.orderMutationPending = true;
-        clearUndo();
-        tasks = orderTaskTree(applyTaskHierarchyMove(tasks, task.id, grandparentId));
-        render();
-        focusSelectedTask();
-        if (!state.liveTodoist) {
-          showToast("Moved out one level · demo mode");
-          releaseAction();
-          return;
-        }
+        const grandparentId = tasks.find(item => item.id === task.parentId)?.parentId ?? null;
         const destination = taskOutdentDestination(task, grandparentId);
-        if (!destination) {
-          restoreTaskSnapshots(tasks, previousSubtree);
-          tasks = orderTaskTree(tasks);
-          state.orderMutationPending = false;
-          releaseAction();
-          render();
-          focusSelectedTask();
+        if (state.liveTodoist && !destination) {
           showToast("Todoist project is unavailable · move cancelled");
           return;
         }
-        showToast("Moved out one level · syncing to Todoist");
-        try {
-          await persistTaskMutation(task, "move", { destination });
-          clearUndo();
-          tasks = orderTaskTree(applyTaskHierarchyMove(tasks, task.id, grandparentId));
-          render();
-          focusSelectedTask();
-          const refreshed = await refreshFromSync();
-          if (!refreshed) state.orderSyncUncertain = true;
-          showToast(refreshed ? "Saved to Todoist" : "Saved · Todoist order refresh unavailable");
-        } catch {
-          restoreTaskSnapshots(tasks, previousSubtree);
-          tasks = orderTaskTree(tasks);
-          render();
-          const refreshed = await refreshFromSync({ full: true });
-          if (!refreshed) state.orderSyncUncertain = true;
-          if (!refreshed) {
-            restoreTaskSnapshots(tasks, previousSubtree);
-            tasks = orderTaskTree(tasks);
-            render();
-            focusSelectedTask();
-          }
-          showToast(refreshed ? "Move reloaded from Todoist after the save failed" : "Todoist move failed · local change reverted");
-        } finally {
-          state.orderMutationPending = false;
-          releaseAction();
-        }
+        await executeStructuralMove({
+          task,
+          destination,
+          lockIds: taskSubtreeIds(tasks, task.id),
+          demoMessage: "Moved out one level · demo mode",
+          syncingMessage: "Moved out one level · syncing to Todoist",
+          applyOptimistic: () => { tasks = orderTaskTree(applyTaskHierarchyMove(tasks, task.id, grandparentId)); }
+        });
         return;
       }
       if (direction === "up" || direction === "down") {
@@ -3434,15 +3370,13 @@
             tasks = orderTaskTree(tasks);
             render();
             focusSelectedTask();
-            const refreshed = await refreshFromSync();
-            if (!refreshed) state.orderSyncUncertain = true;
+            const refreshed = await refreshOrMarkUncertain();
             showToast(refreshed ? "Saved to Todoist" : "Saved · Todoist order refresh unavailable");
           } catch (error) {
             restoreTaskOrderFields(tasks, previousOrder);
             tasks = orderTaskTree(tasks);
             render();
-            const refreshed = await refreshFromSync({ full: true });
-            if (!refreshed) state.orderSyncUncertain = true;
+            const refreshed = await refreshOrMarkUncertain({ full: true });
             if (!refreshed) {
               restoreTaskOrderFields(tasks, previousOrder);
               tasks = orderTaskTree(tasks);
@@ -3557,7 +3491,7 @@
       render();
       // Focus the pane, not the editor: single-letter detail keys must stay
       // live on entry, and Alt+T/N/D/S/C reach sections/actions while editing.
-      document.getElementById("detail-pane").focus({ preventScroll: true });
+      detailPane.focus({ preventScroll: true });
     }
 
     function leaveDetail() {
@@ -3608,7 +3542,7 @@
       state.selectedId = taskId;
       state.detailEditing = true;
       render();
-      document.getElementById("detail-pane").focus({ preventScroll: true });
+      detailPane.focus({ preventScroll: true });
     }
 
     async function saveDescription() {
@@ -3659,8 +3593,6 @@
       quickCapture.hidden = false;
       captureInput.value = initialText;
       document.getElementById("capture-save").disabled = false;
-      renderCaptureActions();
-      updateCapturePreview();
       renderCaptureAttachment();
       render();
       captureInput.focus();
@@ -3693,15 +3625,20 @@
       document.getElementById("capture-exact").hidden = !smart;
     }
 
-    function capturePasteImage(file) {
+    function validateImageFile(file) {
       if (!file || !isSupportedRasterImageType(file.type)) {
         showToast("Use a PNG, JPEG, GIF, or WebP image");
-        return;
+        return false;
       }
       if (file.size > 5 * 1024 * 1024) {
         showToast("Screenshot too large · 5 MB limit");
-        return;
+        return false;
       }
+      return true;
+    }
+
+    function capturePasteImage(file) {
+      if (!validateImageFile(file)) return;
       const reader = new FileReader();
       reader.addEventListener("load", () => {
         state.captureAttachment = { file, name: file.name || "pasted-screenshot.png", type: file.type, dataUrl: reader.result };
@@ -3768,7 +3705,7 @@
           ...(child.projectId ? { project_id: child.projectId } : {}),
           command_uuid: commandUuid,
           temp_id: tempId,
-          sync_token: readSyncToken(() => sessionStorage.getItem("keydo.syncToken"))
+          sync_token: readSyncToken(readStoredSyncToken)
         });
         const result = await withTaskOrderLock(async () => {
           const created = await syncCoordinator.withSerializedMutation(async () => {
@@ -3798,7 +3735,7 @@
             tasks = orderTaskTree(tasks);
             return created;
           });
-          if (!await refreshFromSync()) state.orderSyncUncertain = true;
+          await refreshOrMarkUncertain();
           return created;
         });
         if (result === null) throw new OrderLockUnavailableError();
@@ -3818,18 +3755,19 @@
       }
     }
 
-    async function uploadCaptureAttachment(task, pending) {
-      const taskId = task.id;
-      const compressed = await compressImageForUpload(pending.file);
+    async function uploadTaskAttachment(taskId, file, dataUrl, { handle404 = false } = {}) {
+      const compressed = await compressImageForUpload(file);
       const form = new FormData();
       form.set("file", compressed.blob, compressed.name);
-      const response = await withLockedTodoistWrite(() => syncCoordinator.withMutation(() => todoistFetch(`/api/todoist/tasks/${encodeURIComponent(task.id)}/attachments`, { method: "POST", body: form }, true)));
+      const response = await withLockedTodoistWrite(() => syncCoordinator.withMutation(() => todoistFetch(`/api/todoist/tasks/${encodeURIComponent(taskId)}/attachments`, { method: "POST", body: form }, true)));
       if (!response.ok) {
+        if (handle404 && response.status === 404) throw new Error("Upload endpoint missing · restart the server with bun run dev");
         if (response.status === 413) throw new Error("Image exceeds the 5 MB limit");
-        throw new Error("Attachment upload failed");
+        const detail = handle404 ? await response.json().catch(() => null) : null;
+        throw new Error(typeof detail?.error === "string" ? detail.error : "Attachment upload failed");
       }
       const result = await response.json();
-      addTaskImageAttachment(tasks, taskId, { name: result.attachment.name, type: result.attachment.type, data: pending.dataUrl, url: result.attachment.url, commentId: result.attachment.commentId, postedAt: result.comment?.posted_at });
+      addTaskImageAttachment(tasks, taskId, { name: result.attachment.name, type: result.attachment.type, data: dataUrl, url: result.attachment.url, commentId: result.attachment.commentId, postedAt: result.comment?.posted_at });
     }
 
     async function createSmartTask() {
@@ -3866,14 +3804,12 @@
           });
           const payload = await response.json().catch(() => null);
           if (!response.ok) {
-            const upstreamStatus = payload?.status ?? response.status;
             const error = new Error("Todoist Smart Add failed");
-            error.definitelyRejected = upstreamStatus >= 400 && upstreamStatus < 500 && ![408, 409, 429].includes(upstreamStatus);
+            error.definitelyRejected = isDefinitiveCreateRejection(response.status, payload);
             throw error;
           }
           const createdId = payload?.task?.id ?? payload?.id ?? null;
-          const refreshed = await refreshFromSync({ full: true });
-          if (!refreshed) state.orderSyncUncertain = true;
+          const refreshed = await refreshOrMarkUncertain({ full: true });
           return { createdId, refreshed };
         });
         if (!result) return;
@@ -3896,7 +3832,7 @@
           : result.refreshed ? "Smart Add saved to Todoist" : "Smart Add saved · task list will refresh on sync");
       } catch (error) {
         if (requestAttempted && !error?.definitelyRejected) {
-          if (!await refreshFromSync({ full: true })) state.orderSyncUncertain = true;
+          await refreshOrMarkUncertain({ full: true });
           showToast("Smart Add result uncertain · check Todoist before retrying");
         } else {
           showToast("Todoist rejected Smart Add · edit the text and try again");
@@ -3981,7 +3917,7 @@
               ...(project.id ? { project_id: project.id } : {}),
               command_uuid: creationCommandUuid,
               temp_id: creationTempId,
-              sync_token: readSyncToken(() => sessionStorage.getItem("keydo.syncToken"))
+              sync_token: readSyncToken(readStoredSyncToken)
             });
             let result;
             for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -4052,7 +3988,7 @@
           // item_add returns a temp-ID mapping but not the task's final ordering
           // fields. Read while still holding the shared order lock so capture
           // placement matches Todoist before another structural action starts.
-          if (!await refreshFromSync()) state.orderSyncUncertain = true;
+          await refreshOrMarkUncertain();
           return result;
         });
         let created;
@@ -4072,11 +4008,11 @@
           render();
           showToast(`${captured} · uploading screenshot…`);
           try {
-            await uploadCaptureAttachment(task, pendingAttachment);
+            await uploadTaskAttachment(task.id, pendingAttachment.file, pendingAttachment.dataUrl);
             render();
             showToast(`${captured} with screenshot · saved to Todoist`);
           } catch {
-            if (!await refreshFromSync({ full: true })) state.orderSyncUncertain = true;
+            await refreshOrMarkUncertain({ full: true });
             render();
             showToast(taskImages(task).some(image => image.commentId)
               ? `${captured} with screenshot · saved to Todoist`
@@ -4096,8 +4032,7 @@
           // lost. Drop the pending marker before reconciliation so a full
           // snapshot can replace the temporary row with the real task.
           task.keydoCreatePromise = null;
-          refreshed = (await withTaskOrderLock(() => refreshFromSync({ full: true }))) ?? false;
-          if (!refreshed) state.orderSyncUncertain = true;
+          refreshed = (await withTaskOrderLock(() => refreshOrMarkUncertain({ full: true }))) ?? false;
         }
         tasks = tasks.filter(item => item !== task);
         if (state.selectedId === task.id) state.selectedId = previousSelectedId;
@@ -4112,7 +4047,6 @@
           state.captureOpen = true;
           quickCapture.hidden = false;
           renderCaptureAttachment();
-          updateCapturePreview();
           captureInput.focus();
         }
         showToast(error?.rateLimited ? `Todoist rate limit${error.retryAfterSeconds ? ` · retry in ${error.retryAfterSeconds}s` : " · try again shortly"}`
@@ -4126,7 +4060,7 @@
         task.keydoCreatePromise = null;
         state.captureSaving = false;
         document.getElementById("capture-save").disabled = false;
-        document.getElementById("capture-save").textContent = "Create task ↵";
+        renderCaptureActions();
       }
     }
 
@@ -4146,7 +4080,7 @@
       helpContext = state.detailEditing ? "detail" : "list";
       renderKeyMap();
       helpBackdrop.classList.add("visible");
-      document.getElementById("help-dialog").focus({ preventScroll: true });
+      helpDialog.focus({ preventScroll: true });
     }
 
     function closeHelp() {
@@ -4238,18 +4172,14 @@
       render();
       if (!state.viewLanding) {
         window.scrollTo(0, 0);
-          listScroll.scrollTop = 0;
+        listScroll.scrollTop = 0;
         focusSelectedTask(false);
       }
       if (view === "completed") void loadRecentCompleted();
     }
 
     function persistLastView() {
-      try {
-        window.localStorage.setItem(LAST_VIEW_STORAGE_KEY, JSON.stringify({ view: state.view, project: state.project, projectId: state.projectId, workspace: state.workspace }));
-      } catch {
-        // The view still works for this visit; it just will not be resumed.
-      }
+      writeStored(LAST_VIEW_STORAGE_KEY, JSON.stringify({ view: state.view, project: state.project, projectId: state.projectId, workspace: state.workspace }));
     }
 
     // D-017: reopen the last view once the projects it may refer to are
@@ -4259,7 +4189,7 @@
       state.storedViewPending = false;
       let stored = null;
       try {
-        stored = JSON.parse(window.localStorage.getItem(LAST_VIEW_STORAGE_KEY) ?? "null");
+        stored = JSON.parse(readStored(LAST_VIEW_STORAGE_KEY) ?? "null");
       } catch {
         return;
       }
@@ -4306,7 +4236,7 @@
 
     function loadSortPreferences() {
       try {
-        const stored = JSON.parse(window.localStorage.getItem(SORT_STORAGE_KEY) ?? "{}");
+        const stored = JSON.parse(readStored(SORT_STORAGE_KEY) ?? "{}");
         if (!stored || typeof stored !== "object" || Array.isArray(stored)) return {};
         return Object.fromEntries(Object.entries(stored).filter(([, sort]) => sort && SORT_LABELS[sort.key] && typeof sort.reverse === "boolean"));
       } catch {
@@ -4315,11 +4245,7 @@
     }
 
     function saveSortPreferences() {
-      try {
-        window.localStorage.setItem(SORT_STORAGE_KEY, JSON.stringify(state.sortByView));
-      } catch {
-        // Sorting still works for this visit; it just will not be remembered.
-      }
+      writeStored(SORT_STORAGE_KEY, JSON.stringify(state.sortByView));
     }
 
     // Each view remembers its own sort; all project views share one.
@@ -4383,7 +4309,7 @@
       if (task.recurring) { showToast(REPEAT_REFUSAL); return; }
       state.dueTargetId = task.id;
       document.getElementById("due-task-name").textContent = `${task.title} · ${task.due}`;
-      dueSpecificInput.value = task.dueDateKey ?? dueDateKeyForRelativeLabel("Today", new Date(), state.todoistTimeZone);
+      dueSpecificInput.value = task.dueDateKey ?? todayKey();
       dueSpecificForm.hidden = true;
       for (const [choice, key] of [["today", todayKey()], ["tomorrow", shiftDateKey(todayKey(), 1)], ["nextweek", nextWeekKey()]]) {
         dueBackdrop.querySelector(`[data-due-hint="${choice}"]`).textContent = formatDateKey(key, { weekday: "short", day: "numeric", month: "short" });
@@ -4539,8 +4465,7 @@
           applyTaskDueChange(currentTask, displayLabel, nextDueDateKey, keptTime);
           render();
         }
-        const refreshed = await refreshFromSync();
-        if (!refreshed) state.orderSyncUncertain = true;
+        const refreshed = await refreshOrMarkUncertain();
         showToast(refreshed
           ? (keptTime ? "Saved to Todoist · same time of day" : "Saved to Todoist")
           : "Saved · Todoist order refresh unavailable");
@@ -4560,8 +4485,7 @@
         }
         reclaimSelection(task.id);
         render();
-        const refreshed = await refreshFromSync({ full: true });
-        if (!refreshed) state.orderSyncUncertain = true;
+        const refreshed = await refreshOrMarkUncertain({ full: true });
         const currentTask = tasks.find(item => item.id === task.id);
         if (!refreshed && currentTask) {
           currentTask.due = previousLabel;
@@ -4633,45 +4557,37 @@
           showToast("Wait for the current task change to finish");
           return;
         }
-        if (state.liveTodoist) {
-          const pendingTasks = tasks.filter(task => affectedIds.has(task.id));
-          const saved = await Promise.all(pendingTasks.map(async task => {
-            window.clearTimeout(task.keydoSaveTimer);
-            return flushTaskUpdates(task);
-          }));
-          if (saved.some(result => !result)) {
-            releaseTaskActions();
-            showToast("Save pending edits before completing the selected tasks");
-            return;
-          }
+        if (state.liveTodoist && !await flushPendingTaskEdits(tasks.filter(task => affectedIds.has(task.id)))) {
+          releaseTaskActions();
+          showToast("Save pending edits before completing the selected tasks");
+          return;
         }
       } else if (kind === "today" || kind === "clear") {
         actionIds = retainExistingTaskIds(tasks, ids);
-        { // Leave out every repeating task, and anything the change would leave as it is.
-          const todayDay = kind === "today" ? dueDateKeyForRelativeLabel("Today", new Date(), state.todoistTimeZone) : null;
-          const byId = new Map(tasks.map(task => [task.id, task]));
-          bulkLeft = { repeating: 0, timed: 0 };
-          actionIds = actionIds.filter(id => {
-            const task = byId.get(id);
-            const refusal = task && dueRefusal(task, { nextDueDateKey: todayDay, displayLabel: kind === "today" ? "Today" : "No date" });
-            if (refusal === REPEAT_REFUSAL) { bulkLeft.repeating += 1; return false; }
-            if (refusal || kind === "clear") return !refusal;
-            const kept = dueKeepingTime(task.todoistDue, typeof task.dueDateKey === "string" ? task.dueDateKey.slice(0, 10) : null, todayDay, state.todoistTimeZone);
-            if (kept?.refuse) { bulkLeft.timed += 1; return false; }
-            if (kept) bulkKeptTime.set(id, kept);
-            return true;
-          });
-          if (!actionIds.length) {
-            removeRequestedSelection(ids);
-            render();
-            showToast(bulkLeft.repeating || bulkLeft.timed ? `Nothing changed · ${bulkLeftNote(bulkLeft)}` : kind === "today" ? "Already due Today" : "No dates to clear");
-            return;
-          }
-        }
         if (!actionIds.length) {
           removeRequestedSelection(ids);
           render();
           showToast("No selected tasks remain in Todoist");
+          return;
+        }
+        // Leave out every repeating task, and anything the change would leave as it is.
+        const todayDay = kind === "today" ? todayKey() : null;
+        const byId = new Map(tasks.map(task => [task.id, task]));
+        bulkLeft = { repeating: 0, timed: 0 };
+        actionIds = actionIds.filter(id => {
+          const task = byId.get(id);
+          const refusal = task && dueRefusal(task, { nextDueDateKey: todayDay, displayLabel: kind === "today" ? "Today" : "No date" });
+          if (refusal === REPEAT_REFUSAL) { bulkLeft.repeating += 1; return false; }
+          if (refusal || kind === "clear") return !refusal;
+          const kept = dueKeepingTime(task.todoistDue, typeof task.dueDateKey === "string" ? task.dueDateKey.slice(0, 10) : null, todayDay, state.todoistTimeZone);
+          if (kept?.refuse) { bulkLeft.timed += 1; return false; }
+          if (kept) bulkKeptTime.set(id, kept);
+          return true;
+        });
+        if (!actionIds.length) {
+          removeRequestedSelection(ids);
+          render();
+          showToast(bulkLeft.repeating || bulkLeft.timed ? `Nothing changed · ${bulkLeftNote(bulkLeft)}` : kind === "today" ? "Already due Today" : "No dates to clear");
           return;
         }
         affectedIds = new Set(actionIds);
@@ -4684,7 +4600,7 @@
       clearUndo();
       const optimisticTasksById = new Map(tasks.map(task => [task.id, task]));
       const previous = new Map(tasks.filter(task => affectedIds.has(task.id)).map(task => [task.id, { due: task.due, dueDateKey: task.dueDateKey, dueClass: task.dueClass, dayOrder: task.dayOrder, dueHasTime: task.dueHasTime, recurring: task.recurring, todoistDue: task.todoistDue, completed: task.completed }]));
-      if (kind === "today") actionIds.forEach(id => { const task = optimisticTasksById.get(id); if (task) applyTaskDueChange(task, "Today", dueDateKeyForRelativeLabel("Today", new Date(), state.todoistTimeZone), bulkKeptTime.get(id) ?? null); });
+      if (kind === "today") actionIds.forEach(id => { const task = optimisticTasksById.get(id); if (task) applyTaskDueChange(task, "Today", todayKey(), bulkKeptTime.get(id) ?? null); });
       if (kind === "clear") actionIds.forEach(id => { const task = optimisticTasksById.get(id); if (task) applyTaskDueChange(task, "No date", null); });
       if (kind === "complete") {
         for (const id of actionIds) {
@@ -4767,7 +4683,7 @@
           applyTaskDueChange(currentTask, kind === "today" ? "Today" : "No date", dueDateKeyForRelativeLabel(kind === "today" ? "Today" : "No date", new Date(), state.todoistTimeZone), kind === "today" ? bulkKeptTime.get(id) ?? null : null);
         }
       }
-      const refreshed = await refreshFromSync({ full: failed > 0 });
+      const refreshed = await refreshOrMarkUncertain({ full: failed > 0 });
       if (!refreshed && failedIds.size && (kind === "today" || kind === "clear")) {
         const tasksById = new Map(tasks.map(task => [task.id, task]));
         for (const id of failedIds) {
@@ -4775,7 +4691,6 @@
           if (currentTask) currentTask.dayOrder = null;
         }
       }
-      if (!refreshed) state.orderSyncUncertain = true;
       render();
       const left = (kind === "today" || kind === "clear") && bulkLeftNote(bulkLeft) ? ` · ${bulkLeftNote(bulkLeft)}` : "";
       showToast((failed ? `Saved ${actionIds.length - failed} · ${failed} failed · reverted` : refreshed ? `Saved ${actionIds.length} to Todoist` : `Saved ${actionIds.length} · list refresh unavailable`) + left);
@@ -4817,66 +4732,19 @@
         showToast(`Already in ${projectName}`);
         return;
       }
-      const releaseAction = state.liveTodoist ? taskActionGate.acquire(taskSubtreeIds(tasks, task.id)) : () => {};
-      if (!releaseAction) {
-        showToast("Wait for the current task change to finish");
-        return;
-      }
-      const movingIds = taskSubtreeIds(tasks, task.id);
-      const taskIndexById = new Map(tasks.map((item, index) => [item.id, index]));
-      const previousSubtree = tasks.filter(item => movingIds.has(item.id)).map(item => ({
-        id: item.id,
-        index: taskIndexById.get(item.id),
-        project: item.project,
-        projectId: item.projectId ?? null,
-        projectOrderKey: item.projectOrderKey ?? null,
-        projectChildOrder: item.projectChildOrder ?? null,
-        projectOrderParentId: item.projectOrderParentId ?? null,
-        parentId: item.parentId ?? null,
-        sectionId: item.sectionId ?? null,
-        sectionOrder: item.sectionOrder ?? null,
-        sectionOrderKey: item.sectionOrderKey ?? null,
-        orderKey: item.orderKey ?? null,
-        childOrder: item.childOrder ?? null,
-        dayOrder: item.dayOrder ?? null
-      }));
-      const destinationProject = state.projectsById.get(projectId);
-      clearUndo();
-      tasks = orderTaskTree(applyProjectTaskMove(tasks, task.id, projectId, projectName, destinationProject?.orderKey ?? null, destinationProject?.childOrder ?? null, destinationProject?.parentId ?? null));
-      render();
-      if (!state.liveTodoist) {
-        showToast(`Moved to ${projectName} · demo mode`);
-        releaseAction();
-        return;
-      }
-      state.orderMutationPending = true;
-      showToast(`Moving to ${projectName} · syncing to Todoist`);
-      try {
-        await persistTaskMutation(task, "move", { destination: { project_id: projectId } });
-        const destinationProject = state.projectsById.get(projectId);
-        clearUndo();
-        tasks = orderTaskTree(applyProjectTaskMove(tasks, task.id, projectId, projectName, destinationProject?.orderKey ?? null, destinationProject?.childOrder ?? null, destinationProject?.parentId ?? null));
-        render();
-        const refreshed = await refreshFromSync();
-        if (!refreshed) state.orderSyncUncertain = true;
-        showToast(refreshed ? "Saved to Todoist" : "Saved · Todoist order refresh unavailable");
-      } catch {
-        restoreTaskSnapshots(tasks, previousSubtree);
-        tasks = orderTaskTree(tasks);
-        reclaimSelection(task.id);
-        render();
-        const refreshed = await refreshFromSync({ full: true });
-        if (!refreshed) state.orderSyncUncertain = true;
-        if (!refreshed) {
-          restoreTaskSnapshots(tasks, previousSubtree);
-          tasks = orderTaskTree(tasks);
-          render();
+      await executeStructuralMove({
+        task,
+        destination: { project_id: projectId },
+        lockIds: taskSubtreeIds(tasks, task.id),
+        demoMessage: `Moved to ${projectName} · demo mode`,
+        syncingMessage: `Moving to ${projectName} · syncing to Todoist`,
+        focusAfter: false,
+        reclaimOnFail: true,
+        applyOptimistic: () => {
+          const dest = state.projectsById.get(projectId);
+          tasks = orderTaskTree(applyProjectTaskMove(tasks, task.id, projectId, projectName, dest?.orderKey ?? null, dest?.childOrder ?? null, dest?.parentId ?? null));
         }
-        showToast(refreshed ? "Move reloaded from Todoist after the save failed" : "Todoist move failed · local change reverted");
-      } finally {
-        state.orderMutationPending = false;
-        releaseAction();
-      }
+      });
     }
 
     function moveModeTargets() {
@@ -4967,7 +4835,7 @@
       }
       state.moveFromId = null;
       state.moveTargetId = null;
-      if (!task || !target || !canNestTask(tasks, task.id, target.id)) {
+      if (!canNestTask(tasks, task.id, target.id)) {
         render();
         showToast("Move cancelled · the target is no longer valid");
         return;
@@ -4976,48 +4844,18 @@
         showToast("Wait for task creation before changing the hierarchy");
         return;
       }
-      const releaseAction = state.liveTodoist ? taskActionGate.acquire([...taskSubtreeIds(tasks, task.id), target.id]) : () => {};
-      if (!releaseAction) {
-        showToast("Wait for the current task change to finish");
-        return;
-      }
-      const previousSubtree = taskPlacementSnapshots(taskSubtreeIds(tasks, task.id));
-      clearUndo();
-      tasks = orderTaskTree(applyTaskHierarchyMove(tasks, task.id, target.id));
-      state.selectedId = task.id;
-      resetSelectionRange(task.id);
-      render();
-      focusSelectedTask();
-      if (!state.liveTodoist) {
-        showToast(`Moved under “${target.title}” · demo mode`);
-        releaseAction();
-        return;
-      }
-      state.orderMutationPending = true;
-      showToast(`Moving under “${target.title}” · syncing to Todoist`);
-      try {
-        await persistTaskMutation(task, "move", { destination: { parent_id: target.id } });
-        clearUndo();
-        tasks = orderTaskTree(applyTaskHierarchyMove(tasks, task.id, target.id));
-        render();
-        focusSelectedTask();
-        const refreshed = await refreshFromSync();
-        if (!refreshed) state.orderSyncUncertain = true;
-        showToast(refreshed ? "Saved to Todoist" : "Saved · Todoist order refresh unavailable");
-      } catch {
-        const refreshed = await refreshFromSync({ full: true });
-        if (!refreshed) state.orderSyncUncertain = true;
-        if (!refreshed) {
-          restoreTaskSnapshots(tasks, previousSubtree);
-          tasks = orderTaskTree(tasks);
-          render();
-          focusSelectedTask();
+      await executeStructuralMove({
+        task,
+        destination: { parent_id: target.id },
+        lockIds: [...taskSubtreeIds(tasks, task.id), target.id],
+        demoMessage: `Moved under “${target.title}” · demo mode`,
+        syncingMessage: `Moving under “${target.title}” · syncing to Todoist`,
+        applyOptimistic: () => { tasks = orderTaskTree(applyTaskHierarchyMove(tasks, task.id, target.id)); },
+        beforeRender: () => {
+          state.selectedId = task.id;
+          resetSelectionRange(task.id);
         }
-        showToast(refreshed ? "Move reloaded from Todoist after the save failed" : "Todoist move failed · local change reverted");
-      } finally {
-        state.orderMutationPending = false;
-        releaseAction();
-      }
+      });
     }
 
     function runCommand(action) {
@@ -5099,15 +4937,11 @@
         if (!response.ok) throw new Error("Attachment removal failed");
         removeTaskImageAttachment(tasks, taskId, image.commentId);
         render();
-        const refreshed = await refreshFromSync({ full: true });
-        if (!refreshed) state.orderSyncUncertain = true;
+        const refreshed = await refreshOrMarkUncertain({ full: true });
         showToast(refreshed ? "Attachment removed from Todoist" : "Attachment removed · sync refresh unavailable");
       } catch {
-        const refreshed = await refreshFromSync({ full: true });
-        if (!refreshed) {
-          state.orderSyncUncertain = true;
-          addTaskImageAttachment(tasks, taskId, image);
-        }
+        const refreshed = await refreshOrMarkUncertain({ full: true });
+        if (!refreshed) addTaskImageAttachment(tasks, taskId, image);
         render();
         showToast(refreshed ? "Attachment state reloaded from Todoist" : "Removal uncertain · attachment restored locally");
       } finally {
@@ -5145,20 +4979,13 @@
     }
 
     function attachImage(file) {
-      if (!file || !isSupportedRasterImageType(file.type)) {
-        showToast("Use a PNG, JPEG, GIF, or WebP image");
-        return;
-      }
+      if (!validateImageFile(file)) return;
       const task = currentTask();
       if (!task) return;
       clearUndo();
       const taskId = task.id;
       if (task.keydoCreatePromise) {
         showToast("Wait for task creation before attaching an image");
-        return;
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        showToast("Screenshot too large · 5 MB limit");
         return;
       }
       const reader = new FileReader();
@@ -5180,24 +5007,12 @@
         render();
         showToast("Screenshot attached · uploading to Todoist…");
         try {
-          const compressed = await compressImageForUpload(file);
-          const form = new FormData();
-          form.set("file", compressed.blob, compressed.name);
-          const response = await withLockedTodoistWrite(() => syncCoordinator.withMutation(() => todoistFetch(`/api/todoist/tasks/${encodeURIComponent(taskId)}/attachments`, { method: "POST", body: form }, true)));
-          if (!response.ok) {
-            if (response.status === 404) throw new Error("Upload endpoint missing · restart the server with bun run dev");
-            if (response.status === 413) throw new Error("Image exceeds the 5 MB limit");
-            const detail = await response.json().catch(() => null);
-            throw new Error(typeof detail?.error === "string" ? detail.error : "Attachment upload failed");
-          }
-          const result = await response.json();
-          addTaskImageAttachment(tasks, taskId, { name: result.attachment.name, type: result.attachment.type, data: reader.result, url: result.attachment.url, commentId: result.attachment.commentId, postedAt: result.comment?.posted_at });
+          await uploadTaskAttachment(taskId, file, reader.result, { handle404: true });
           render();
           showToast("Screenshot saved to Todoist");
         } catch (error) {
           releaseAction();
-          const reconciled = await refreshFromSync({ full: true });
-          if (!reconciled) state.orderSyncUncertain = true;
+          await refreshOrMarkUncertain({ full: true });
           const currentTask = tasks.find(item => item.id === taskId);
           const saved = taskImages(currentTask).some(image => image.commentId && !knownCommentIds.has(image.commentId));
           if (currentTask && !saved) setTaskAttachment(tasks, taskId, localAttachment);
@@ -5242,11 +5057,11 @@
     });
 
     document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => {
-      setView(button.dataset.view, button.dataset.project || state.project);
+      setView(button.dataset.view);
     }));
     document.getElementById("view-jump").addEventListener("click", () => openCommands("goto"));
 
-    document.getElementById("search-input").addEventListener("input", event => { state.query = event.target.value; resetSelectionRange(state.selectedId); render(); });
+    searchInput.addEventListener("input", event => { state.query = event.target.value; resetSelectionRange(state.selectedId); render(); });
     function clearSearch() {
       state.query = "";
       searchInput.value = "";
@@ -5286,10 +5101,6 @@
     document.getElementById("bulk-today").addEventListener("click", () => runBulk("today"));
     document.getElementById("close-detail").addEventListener("click", leaveDetail);
     document.getElementById("complete-detail").addEventListener("click", () => completeFromDetail());
-    document.getElementById("detail-due-date").addEventListener("change", event => {
-      if (event.target.value) void setTaskDue(event.target.value, event.target.value);
-      else void setTaskDue("No date", "no date");
-    });
     document.getElementById("toggle-notes-width").addEventListener("click", () => {
       state.notesPreviewOverride = document.getElementById("notes-preview").hidden;
       updateNotesPresentation();
@@ -5334,7 +5145,7 @@
     document.getElementById("capture-remove-image").addEventListener("click", () => { state.captureAttachment = null; renderCaptureAttachment(); captureInput.focus(); });
     captureInput.addEventListener("input", updateCapturePreview);
     captureInput.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); createSmartTask(); } });
-    document.getElementById("command-search").addEventListener("input", renderCommands);
+    commandSearch.addEventListener("input", renderCommands);
     commandList.addEventListener("click", event => { const command = event.target.closest("[data-command]"); if (command) runCommand(command.dataset.command); });
     commandBackdrop.addEventListener("click", event => { if (event.target === commandBackdrop) closeModals(); });
     helpBackdrop.addEventListener("click", event => { if (event.target === helpBackdrop) closeHelp(); });
@@ -5349,7 +5160,7 @@
       else if (event.target === dueBackdrop) closeDueChooser();
     });
     document.getElementById("due-cancel").addEventListener("click", closeDueChooser);
-    document.getElementById("delete-cancel").addEventListener("click", closeDeleteConfirmation);
+    deleteCancel.addEventListener("click", closeDeleteConfirmation);
     deleteConfirm.addEventListener("click", () => { void deleteSelectedTask(); });
     deleteBackdrop.addEventListener("click", event => { if (event.target === deleteBackdrop) closeDeleteConfirmation(); });
     sortBackdrop.addEventListener("click", event => {
@@ -5372,6 +5183,12 @@
         runCommand(matches[state.commandIndex].action);
       }
     });
+
+    function stepFocus(elements, delta) {
+      if (!elements.length) return;
+      const index = Math.max(0, elements.indexOf(document.activeElement));
+      elements[(index + delta + elements.length) % elements.length].focus();
+    }
 
     document.addEventListener("keydown", event => {
       if (event.defaultPrevented) return;
@@ -5417,8 +5234,7 @@
           const choices = [...dueBackdrop.querySelectorAll("[data-due-choice]")];
           if (event.key === "ArrowDown" || event.key === "ArrowUp") {
             event.preventDefault();
-            const index = Math.max(0, choices.indexOf(document.activeElement));
-            choices[(index + (event.key === "ArrowDown" ? 1 : -1) + choices.length) % choices.length].focus();
+            stepFocus(choices, event.key === "ArrowDown" ? 1 : -1);
           } else {
             const choice = event.key === "ArrowRight" && document.activeElement?.dataset?.dueChoice === "specific"
               ? "specific"
@@ -5435,8 +5251,7 @@
           const choices = [...sortBackdrop.querySelectorAll("[data-sort-choice]")];
           if (event.key === "ArrowDown" || event.key === "ArrowUp") {
             event.preventDefault();
-            const index = Math.max(0, choices.indexOf(document.activeElement));
-            choices[(index + (event.key === "ArrowDown" ? 1 : -1) + choices.length) % choices.length].focus();
+            stepFocus(choices, event.key === "ArrowDown" ? 1 : -1);
           } else if (event.key === "Enter") {
             event.preventDefault();
             const choice = document.activeElement?.closest?.("[data-sort-choice]");
@@ -5464,7 +5279,7 @@
           renderKeyMap();
         } else if (event.key === "Tab" && helpBackdrop.classList.contains("visible")) {
           event.preventDefault();
-          document.getElementById("help-dialog").focus({ preventScroll: true });
+          helpDialog.focus({ preventScroll: true });
         } else if (event.key === "Tab" && commandBackdrop.classList.contains("visible")) {
           event.preventDefault();
           commandSearch.focus();
@@ -5476,7 +5291,7 @@
       if (event.key === "Escape") {
         if (state.detailEditing && typing) {
           event.preventDefault();
-          document.getElementById("detail-pane").focus({ preventScroll: true });
+          detailPane.focus({ preventScroll: true });
           return;
         }
         if (state.detailEditing) { event.preventDefault(); leaveDetail(); return; }
@@ -5502,10 +5317,10 @@
         if (altKey === "c") { event.preventDefault(); completeFromDetail(); return; }
       }
       if (typing) {
-        if (event.ctrlKey && event.key === "Enter" && target.matches("textarea, input")) { event.preventDefault(); saveDescription(); }
+        if (event.ctrlKey && event.key === "Enter") { event.preventDefault(); saveDescription(); }
         else if (state.detailEditing && event.key === "Tab" && event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && target.id === "detail-title-input") {
           event.preventDefault();
-          document.getElementById("detail-pane").focus({ preventScroll: true });
+          detailPane.focus({ preventScroll: true });
         }
         return;
       }
@@ -5529,10 +5344,10 @@
         if (event.key === "Enter") { event.preventDefault(); confirmMoveMode(); return; }
         return;
       }
-      if (event.key === "?" && !commandBackdrop.classList.contains("visible")) { event.preventDefault(); openHelp(); return; }
+      if (event.key === "?") { event.preventDefault(); openHelp(); return; }
       if (event.key.toLowerCase() === "g") { event.preventDefault(); openCommands("goto"); return; }
       if (event.key.toLowerCase() === "z" && !event.altKey) { event.preventDefault(); void undoLast(); return; }
-      if (event.key.toLowerCase() === "b" && !state.detailEditing && !event.ctrlKey && !event.metaKey && !event.altKey) { event.preventDefault(); openSortChooser(); return; }
+      if (event.key.toLowerCase() === "b" && !state.detailEditing && !event.altKey) { event.preventDefault(); openSortChooser(); return; }
       if (event.key.toLowerCase() === "r" && !state.detailEditing) { event.preventDefault(); openProjectForReorder(); return; }
       if (event.key === "/") { event.preventDefault(); searchInput.focus(); searchInput.select(); return; }
       if (event.key.toLowerCase() === "n" && state.detailEditing) { event.preventDefault(); focusDetailNotes(); return; }
@@ -5541,8 +5356,8 @@
       if (event.key.toLowerCase() === "t") { event.preventDefault(); runCommand(event.shiftKey ? "task:tomorrow" : "task:today"); return; }
       if (event.key.toLowerCase() === "c" && state.detailEditing) { event.preventDefault(); completeFromDetail(); return; }
       if (event.key.toLowerCase() === "c") { event.preventDefault(); runCommand("task:clear"); return; }
-      if (event.key.toLowerCase() === "d" && !event.ctrlKey && !event.metaKey && !event.altKey) { event.preventDefault(); openDueChooser(); return; }
-      if (event.key.toLowerCase() === "s" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (event.key.toLowerCase() === "d" && !event.altKey) { event.preventDefault(); openDueChooser(); return; }
+      if (event.key.toLowerCase() === "s" && !event.altKey) {
         event.preventDefault();
         if (event.shiftKey) { if (currentTask()) { if (!state.detailEditing) enterDetail(); focusFirstSubtask(); } }
         else focusSubtaskComposer();
@@ -5637,10 +5452,7 @@
       if (!file) return;
       event.preventDefault();
       if (state.captureOpen) capturePasteImage(file);
-      else if (!commandBackdrop.classList.contains("visible")
-        && !helpBackdrop.classList.contains("visible")
-        && !deleteBackdrop.classList.contains("visible")
-        && !sortBackdrop.classList.contains("visible")) attachImage(file);
+      else if (!document.querySelector(".modal-backdrop.visible")) attachImage(file);
     });
 
     document.getElementById("nav-projects").addEventListener("click", event => {
@@ -5695,7 +5507,6 @@
       if (!readStored(THEME_STORAGE_KEY)) applyTheme(event.matches ? "dark" : "light");
     });
     applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
-    renderKeyMap();
 
     loadRuntimeState();
     render();

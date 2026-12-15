@@ -205,6 +205,16 @@ export function createTodoistClient(options: TodoistClientOptions) {
     }
   }
 
+  async function executeItemUpdate(syncToken: string, args: Record<string, unknown>, rejectionMessage: string) {
+    const uuid = crypto.randomUUID();
+    const result = await executeSyncCommands(syncToken, [{ type: "item_update", uuid, args }], { retryInvalidSyncToken: false });
+    const syncStatus = result.sync_status as Record<string, unknown> | undefined;
+    if (syncStatus?.[uuid] !== "ok") {
+      throw new TodoistCommandError(rejectionMessage, syncStatus?.[uuid] ?? null);
+    }
+    return result;
+  }
+
   return {
     sync(payload: TodoistSyncRequest) {
       return syncRequest(payload);
@@ -255,24 +265,12 @@ export function createTodoistClient(options: TodoistClientOptions) {
 
     // Moves a task with a time of day to another day through the documented
     // "update due date from a date object" path, so the time is kept.
-    async rescheduleTask(taskId: string, due: TodoistDueDate) {
-      const uuid = crypto.randomUUID();
-      const result = await executeSyncCommands("*", [{ type: "item_update", uuid, args: { id: taskId, due } }], { retryInvalidSyncToken: false });
-      const syncStatus = result.sync_status as Record<string, unknown> | undefined;
-      if (syncStatus?.[uuid] !== "ok") {
-        throw new TodoistCommandError("Todoist rejected the new due date", syncStatus?.[uuid] ?? null);
-      }
-      return result;
+    rescheduleTask(taskId: string, due: TodoistDueDate) {
+      return executeItemUpdate("*", { id: taskId, due }, "Todoist rejected the new due date");
     },
 
-    async updateTaskOrder(taskId: string, orderKey: string, syncToken = "*") {
-      const uuid = crypto.randomUUID();
-      const result = await executeSyncCommands(syncToken, [{ type: "item_update", uuid, args: { id: taskId, order_key: orderKey } }], { retryInvalidSyncToken: false });
-      const syncStatus = result.sync_status as Record<string, unknown> | undefined;
-      if (syncStatus?.[uuid] !== "ok") {
-        throw new TodoistCommandError("Todoist rejected the task order update", syncStatus?.[uuid] ?? null);
-      }
-      return result;
+    updateTaskOrder(taskId: string, orderKey: string, syncToken = "*") {
+      return executeItemUpdate(syncToken, { id: taskId, order_key: orderKey }, "Todoist rejected the task order update");
     },
 
     async updateTaskOrders(updates: Array<{ id: string; orderKey: string }>, syncToken = "*") {
@@ -286,7 +284,6 @@ export function createTodoistClient(options: TodoistClientOptions) {
       const rejectedCommands: Array<{ uuid: string; result: unknown }> = [];
       for (let offset = 0; offset < commands.length; offset += TODOIST_MAX_SYNC_COMMANDS) {
         const batch = commands.slice(offset, offset + TODOIST_MAX_SYNC_COMMANDS);
-        result = null;
         result = await executeSyncCommands(nextSyncToken, batch, { retryInvalidSyncToken: false });
         if (!result) throw new Error("Todoist task order response is missing");
         const syncStatus = result.sync_status as Record<string, unknown> | undefined;
@@ -345,10 +342,9 @@ export function createTodoistClient(options: TodoistClientOptions) {
       });
     },
 
-    uploadFile(file: Blob, fileName: string, projectId?: string) {
+    uploadFile(file: Blob, fileName: string) {
       const form = new FormData();
       form.set("file", file, fileName);
-      if (projectId) form.set("project_id", projectId);
       return request("/api/v1/uploads", {
         method: "POST",
         body: form

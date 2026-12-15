@@ -9,7 +9,7 @@ const inlineModule = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi
 if (!inlineModule) throw new Error("index.html has no inline module script");
 
 const taskModules = resolve(projectRoot, "src");
-let script = inlineModule[2].replace(/(["'])\/src\/([^"']+)\1/g, (_match, quote, modulePath) => {
+const script = inlineModule[2].replace(/(["'])\/src\/([^"']+)\1/g, (_match, quote, modulePath) => {
   const target = modulePath === "fractional-indexing.js"
     ? resolve(projectRoot, "node_modules/fractional-indexing/src/index.js")
     : resolve(taskModules, modulePath);

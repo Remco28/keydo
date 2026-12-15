@@ -79,7 +79,7 @@ This log records product and technical decisions as they are made. Proposed deci
 - **Status:** Superseded by D-015
 - **Decision:** The right arrow enters the selected task's detail editor; `Tab` moves between fields and `Escape` returns to the list.
 - **Rationale:** This provides a predictable list-to-details transition while keeping the task list available for navigation.
-- **Superseded:** Detail is now opened with `Enter`, Tab is not a navigation key, and each detail section has a direct key (`T`/`N`/`S`/`C`).
+- **Superseded:** Detail is now opened with `Enter`, `E`, or `Tab` (and exited with `Esc` or `Shift+Tab`), and each detail section has a direct key (`T`/`N`/`S`/`C`).
 
 ## D-014: Keep structural moves explicit in project views
 
@@ -90,7 +90,7 @@ This log records product and technical decisions as they are made. Proposed deci
 ## D-015: Tab-free, context-sensitive keyboard interface
 
 - **Status:** Accepted
-- **Decision:** Tab is not a navigation key in Keydo — it belongs to the browser. Every section (list, detail room, move mode, capture composer) gets direct keys instead: `T`itle, `N`otes, `D`ue date, `S` to add a subtask, `C`omplete in detail; `Shift+S` starts browsing children and arrows walk the subtask list. Ordinary action buttons stay clickable but untabbable; date and delete dialogs contain Tab focus as exceptions. Keys may change meaning per context (`T` is Today in the list, Title in detail); hint lines and the palette teach the active map.
+- **Decision:** Every section (list, detail pane, move mode, capture composer) gets direct keys instead of Tab chains: `T`itle, `N`otes, `D`ue date, `S` to add a subtask, `C`omplete in detail; `Shift+S` starts browsing children and arrows walk the subtask list. Ordinary action buttons stay clickable but untabbable; `Tab` from the list enters details on the pane itself (without focusing an input, and `Shift+Tab` returns to the list), while inside details `Tab` moves between text fields and date/delete dialogs contain Tab focus. Keys may change meaning per context (`T` is Today in the list, Title in detail); the key bar, keyboard map and command palette teach the active map.
 - **Rationale:** Reaching rename via five shift-tabs proved the layout served the mouse first. Direct keys keep hands on home row and eyes on the task.
 
 ## D-016: Sorting is a per-view display choice
@@ -125,7 +125,7 @@ This log records product and technical decisions as they are made. Proposed deci
   - **The key bar shows the keys for where the keyboard is** (list, details, a selection, an editor, a dialog), and `?` opens a map of the whole keyboard. Every on-screen keycap presses when its real key is pressed. These replace the scattered hint lines and the shortcut list.
   - **Colours come from the logo:** navy ink, keycap white and key red, in a light and a dark theme that follow the system until one is chosen. Red is the accent and also marks overdue dates and priority 1; focus rings are navy so a focused field never reads as an error. Every design value is a named variable at the top of `index.html`.
   - **Finishing a task is marked:** the checkbox pops, the title is struck through, the rows below slide up, and the day's count advances. Motion is short (110, 200 and 480 ms) and is skipped when the system asks for reduced motion. Sound is off unless turned on.
-  - **Undo.** `Z` takes back a completion, a new date or a new priority, by running the opposite action. Changes that cannot be reversed faithfully (move, a repeating task, a due time) are not offered. Delete became undoable in D-020.
+  - **Undo.** `Z` takes back a completion, a new date or a new priority, by running the opposite action. Changes that cannot be reversed faithfully (move, a repeating task, a due time) are not offered. (Undoable delete was tried in D-020 and withdrawn below.)
   - **New keys:** `1` to `5` for the views, `Z` for undo, `W` for next week and arrow keys for a calendar in the date chooser, `←` to go from a subtask back to its parent.
   - **Order of the Today view.** Overdue tasks are listed before tasks due today, so the two can carry headings. This is display only, like sorting (D-016).
   - **The browser keeps its `Ctrl` shortcuts.** Single-letter keys no longer fire with `Ctrl` held, so `Ctrl+C`, `Ctrl+R` and zoom work as they do everywhere else.

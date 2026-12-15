@@ -9,7 +9,7 @@ Keydo is a keyboard-first desktop workspace for [Todoist](https://www.todoist.co
 - **One key per action.** `Space` completes, `T` / `Shift+T` move to Today / Tomorrow, `D` picks a date, `+` / `-` change priority, `M` moves to a project, `Delete` deletes. `1` to `5` open the views, `G` goes to any view or project, `/` searches everything, `Ctrl+K` opens a command palette.
 - **Actions keep your place.** Completing or moving a task leaves you in the same view, on the task that took its place, so a list can be worked top to bottom.
 - **The keys are always on screen.** A bar along the bottom shows the keys for wherever the keyboard is, and each keycap presses when you press the real key. `?` opens a map of the whole keyboard.
-- **Details beside the list.** The selected task's notes, subtasks and screenshots show next to the list as you move through it. `Enter` moves the keyboard into them. Each section has its own key, and notes have a live Markdown preview.
+- **Details beside the list.** The selected task's notes, subtasks and screenshots show next to the list as you move through it. `Enter`, `E`, or `Tab` moves the keyboard into them. Each section has its own key, and notes have a live Markdown preview.
 - **Subtasks and structure.** Add, browse and drill into subtasks. In a project view, `Alt+Arrow` indents, outdents and reorders, and `Shift+M` moves a task under any parent.
 - **Screenshots by paste.** Take a screenshot with your operating system's tool, select a task and press `Ctrl+V`. Keydo uploads it to Todoist as a task comment and shows it at full width in the task's details.
 - **Fast and forgiving.** Changes appear instantly and sync to Todoist in the background. Failures roll back with a message. `Z` takes back a completion, a new date or a new priority. Reopening a parent also reopens the subtasks that were still open when you completed it.
@@ -100,7 +100,9 @@ The browser suites need Chrome or Chromium; set `KEYDO_TEST_BROWSER` to its exec
 - [Keyboard model](docs/keyboard-model.md): every binding, and where the cursor lands after each action
 - [Architecture](docs/architecture.md): how Keydo is built
 - [Decision log](docs/decision-log.md): product and technical decisions, and why
+- [Interface decisions](docs/DESIGN.md): design tokens, motion, and UI conventions
 - [Todoist notes](docs/todoist-capabilities.md): the Todoist features, plan limits and APIs Keydo relies on
+- [Known bugs](BUGS.md): known faults not yet fixed
 
 ## License
 

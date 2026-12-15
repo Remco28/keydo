@@ -52,10 +52,10 @@ truth when in doubt.
 | `Shift+M` | In an unfiltered project view, move mode: pick any parent with `↑↓`, `Enter` drops, `Esc` cancels |
 | `G` | Go to view / project / workspace |
 | `B` | Sort the current view (see Sort chooser) |
-| `/` | Focus search and select the existing query; type to replace it or Backspace to clear it. Searches across all tasks (ignores the current view filter), except in Completed, where it searches the completed tasks. `↓` or `Enter` goes to the results; `Esc` clears the search and returns to the view it was started from |
+| `/` | Focus search and select the existing query; type to replace it or Backspace to clear it. Searches across all tasks (ignores the current view filter), except in Completed, where it searches the completed tasks. `↓` or `Enter` goes to the first result (`↑` goes to the last); `Esc` clears the search and returns to the view it was started from |
 | `N` | Capture composer (`Enter` uses Todoist Smart Add in live mode; pasted screenshots and demo mode use structured creation) |
 | `Ctrl+K` | Command palette |
-| `Ctrl+V` | Attach pasted screenshot to the selected task |
+| `Ctrl+V` | Attach pasted screenshot to the selected task (`A` shows a reminder of this shortcut) |
 | `Z`, `Ctrl+Z` | Undo the last change (see Undo) |
 | `?` | Keyboard map |
 | `Esc` | Close panel / clear selection / clear a search / return focus |
@@ -117,7 +117,7 @@ with `Alt` held.
 | `↑` / `↓` on a subtask | Walk the subtask list |
 | `Enter` on a subtask | Drill into that subtask |
 | `←` | From any subtask, back to its parent |
-| `+` / `-`, `M`, `O`, `G` | As in the list: priority, move to a project, open in Todoist, go to |
+| `+` / `-`, `M`, `O`, `G`, `Z` / `Ctrl+Z`, `/`, `?`, `Ctrl+K`, `Ctrl+V` | As in the list: priority, move to a project, open in Todoist, go to, undo, search, keyboard map, command palette, attach screenshot |
 | `C` | Complete (returns to the list, or to the parent from a drilled-in subtask) or reopen (stays) |
 | `Alt+T` / `Alt+N` / `Alt+D` / `Alt+S` / `Alt+C` | Same keys, usable while editing; `Alt+Shift+S` browses subtasks |
 | `Ctrl+Enter` | Save title/notes |
@@ -183,7 +183,7 @@ in Todoist.
 
 ## Sort chooser
 
-`B` in the list, the **Sort** button in the view header, or `Ctrl+K` → "Sort…"
+`B` in the list, the **Sort** button in the view header, or `Ctrl+K` → "Sort this view"
 opens it. Each view remembers its own sort (all project views share one); the
 header shows the active sort when it differs from Keydo order. Sorting is
 display-only and never changes order in Todoist. Subtasks stay under their

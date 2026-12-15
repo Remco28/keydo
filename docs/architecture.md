@@ -14,8 +14,8 @@ Keydo server (src/server.ts, Bun)
   ├── Todoist client (src/todoist.ts)
   └── completion-recovery journal (SQLite)
         │
-        ├── Todoist Sync API
-        └── Todoist REST API (Smart Add, uploads, completion history)
+        ├── Todoist Sync API (snapshots, task create, order_key, timed reschedule)
+        └── Todoist REST API (task mutations, Smart Add, uploads, comments, completion history)
 ```
 
 ## Code map
@@ -32,6 +32,7 @@ Keydo server (src/server.ts, Bun)
 | `src/task-attachments.js`, `src/image-content.ts` | Image attachments on comments, and image type checks |
 | `src/sync-*.js`, `src/order-lock.js`, `src/cross-tab-lock.js`, `src/task-action-gate.js` | Sync tokens, background sync, and the locks that keep writes from overlapping |
 | `src/markdown.js` | Small, escaping Markdown renderer for notes |
+| `scripts/check-inline-identifiers.js` | Static syntax and identifier check for the inline module in `index.html` |
 | `scripts/start-tailscale.sh` | Launcher for running on a Tailscale tailnet, over HTTP or behind Tailscale Serve |
 
 The `src/*.js` modules are plain ES modules with `.d.ts` declarations, served to the browser as is. There is no build step.
@@ -46,7 +47,7 @@ Todoist is the source of truth. The browser keeps an in-memory copy of the synch
 
 Writes are optimistic. A local operation stays visibly pending until Todoist confirms it or reports a command-level error, and a failure reverts the change with a message above the key bar.
 
-Individual actions are applied locally immediately. A short-lived queue may batch multiple mutations into one Todoist Sync request, and repeated edits to the same field may be coalesced. Multi-select operations such as completing several tasks use explicit batch semantics and keep each operation's result.
+Individual actions are applied locally immediately. Rapid title and notes edits are debounced and coalesced into a single update per task, and multi-sibling order normalizations are batched in chunks of up to 100 Sync commands. Multi-select operations such as completing several tasks run under the shared write lock and keep each operation's result.
 
 Task siblings are displayed by Todoist's lexicographic `order_key` when every sibling has one. Reordering a migrated sibling generates a fractional key between its new neighbors and writes it with a Sync `item_update` using the latest saved Sync token. If Todoist rejects that write cursor, reload order before calculating a replacement key; do not replay the old neighbor-derived key with a full cursor. A follow-up incremental refresh reconciles the command result and advances the token after applying the response. `child_order` remains a compatibility path for sibling groups that have not migrated to order keys. If order keys cannot establish the current order, normalize them only when every sibling has a unique finite `child_order`; if neither field provides a reliable order, refuse the move rather than treating Sync payload arrival order as saved order. A hierarchy move that changes a descendant's project or section clears that descendant's sibling keys too, because previously separate child groups can merge at the destination. Local-only reorder state must not be presented as saved.
 
@@ -79,7 +80,7 @@ Todoist Sync is the primary state transport:
 3. Request incremental updates on startup, when the app returns online or becomes visible, and once per minute while visible.
 4. Reconcile failures by running another incremental sync.
 
-Todoist REST is used for Smart Add (Quick Add), uploads and completed-task history.
+Todoist REST is used for task updates, moves, completions, reopens, deletes, single-task reads, Smart Add (Quick Add), file uploads, comments and completed-task history. Sync is used for full/incremental snapshots, idempotent task creation (`item_add`), fractional `order_key` writes and timed reschedules (`item_update`).
 
 ## Server API
 
@@ -88,7 +89,7 @@ The browser talks only to the Keydo server, never to Todoist directly.
 - `GET /api/health` and `GET /api/config` report status and whether Todoist is configured.
 - `POST /api/todoist/sync` is read-only: it accepts only `syncToken` and `resourceTypes`, and returns only `user.tz_info` from the user resource.
 - `GET /api/todoist/completed` lists recently completed tasks for the Completed view.
-- Task writes use dedicated routes: `POST /api/todoist/tasks` (structured create), `POST /api/todoist/tasks/quick` (Smart Add), `POST /api/todoist/tasks/:id` (update, move, complete, reopen, delete, and a single order-key reorder) and `POST /api/todoist/task-order` (batched order updates).
+- Task writes use dedicated routes: `POST /api/todoist/tasks` (structured create), `POST /api/todoist/tasks/quick` (Smart Add), `POST /api/todoist/tasks/:id` (update, reschedule, move, complete, reopen, delete, and a single order-key reorder) and `POST /api/todoist/task-order` (batched order updates).
 - `POST /api/todoist/tasks/:id/attachments` takes a multipart `file` (PNG, JPEG, GIF or WebP, up to 5 MB), uploads it to Todoist and links it as a task comment. `DELETE /api/todoist/comments/:id` removes one.
 - `GET /api/todoist/files?url=…` proxies attachment images from Todoist's file host, so the browser can show them without the token.
 

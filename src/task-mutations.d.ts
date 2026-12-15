@@ -35,6 +35,7 @@ export function retainOmittedTaskFields<T extends {
   priority?: number;
   completed?: boolean;
   due?: string;
+  dueDateKey?: string | null;
   dueClass?: string;
   recurring?: boolean;
   dueHasTime?: boolean;
@@ -108,10 +109,10 @@ export function retainPendingCreates<M extends { id: string }, E extends { id: s
 ): Array<M | E>;
 
 export function applyTodoistProjectDelta<T extends { projectId?: string | null; project?: string; projectOrderKey?: string | null; projectChildOrder?: number | null; projectOrderParentId?: string | null }>(
-  projectsById: Map<string, { id: string; name: string; orderKey?: string | null; childOrder?: number | null; parentId?: string | null }>,
+  projectsById: Map<string, { id: string; name: string; orderKey?: string | null; childOrder?: number | null; parentId?: string | null; color?: string }>,
   tasks: T[],
   selectedProjectId: string | null,
-  project: { id: string; name?: string; is_deleted?: boolean; order_key?: string | null; child_order?: number | null; parent_id?: string | null }
+  project: { id: string; name?: string; is_deleted?: boolean; order_key?: string | null; child_order?: number | null; parent_id?: string | null; color?: string }
 ): string | null;
 
 export function applyTodoistSectionDeltas(
@@ -121,17 +122,17 @@ export function applyTodoistSectionDeltas(
 ): { sectionOrders: Map<string, number>; sectionOrderKeys: Map<string, string> };
 
 export function reconcileTodoistProjectSnapshot(
-  previousProjectsById: Map<string, { id: string; name: string; orderKey?: string | null; childOrder?: number | null; parentId?: string | null }>,
+  previousProjectsById: Map<string, { id: string; name: string; orderKey?: string | null; childOrder?: number | null; parentId?: string | null; color?: string }>,
   selectedProjectId: string | null,
-  projects: Array<{ id: string; name: string; is_deleted?: boolean; order_key?: string | null; child_order?: number | null; parent_id?: string | null }>
-): { projectsById: Map<string, { id: string; name: string; orderKey: string | null; childOrder: number | null; parentId: string | null }>; selectedProjectId: string | null; selectedProject: string };
+  projects: Array<{ id: string; name: string; is_deleted?: boolean; order_key?: string | null; child_order?: number | null; parent_id?: string | null; color?: string }>
+): { projectsById: Map<string, { id: string; name: string; orderKey: string | null; childOrder: number | null; parentId: string | null; color?: string }>; selectedProjectId: string | null; selectedProject: string };
 
 export function deletedTodoistProjectIds(
   projectsById: Map<string, { id: string; parentId?: string | null }>,
   deltas?: Array<{ id?: string; is_deleted?: boolean; parent_id?: string | null }>
 ): Set<string>;
 
-export function discardTaskEdits<T extends { keydoSaveTimer?: unknown; keydoPendingUpdates?: Record<string, unknown>; keydoSendingUpdates?: unknown; keydoDeleted?: boolean }>(
+export function discardTaskEdits<T extends { keydoSaveTimer?: unknown; keydoPendingUpdates?: Record<string, unknown>; keydoSendingUpdates?: unknown; keydoUpdateAutoRetryCount?: number; keydoDeleted?: boolean }>(
   task: T,
   cancelTimer?: (timer: unknown) => void
 ): boolean;

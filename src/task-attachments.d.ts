@@ -19,7 +19,6 @@ export interface TaskImageAttachment {
 }
 
 export function isSupportedRasterImageType(value: unknown): boolean;
-export function noteAttachmentForItem(notes: TaskImageAttachmentNote[], itemId: string): TaskImageAttachment | null;
 export function noteImageAttachmentsByItem(notes: TaskImageAttachmentNote[]): Map<string, TaskImageAttachment[]>;
 export function addTaskImageAttachment<T extends { id: string; attachment?: { commentId?: string; data?: string } | null; attachments?: TaskImageAttachment[] }>(tasks: T[], taskId: string, image: TaskImageAttachment): boolean;
 export function removeTaskImageAttachment<T extends { id: string; attachment?: { commentId?: string; data?: string } | null; attachments?: TaskImageAttachment[] }>(tasks: T[], taskId: string, commentId?: string): boolean;

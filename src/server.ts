@@ -29,17 +29,19 @@ const brandAssets = new Map([
   // The interface font is bundled so text looks the same on every machine and no request leaves for a font host.
   ["/assets/fonts/InterVariable.woff2", { file: Bun.file(new URL("../assets/fonts/InterVariable.woff2", import.meta.url)), type: "font/woff2" }]
 ]);
-const taskViewFile = Bun.file(new URL("./task-view.js", import.meta.url));
-const taskActionGateFile = Bun.file(new URL("./task-action-gate.js", import.meta.url));
-const taskMutationsFile = Bun.file(new URL("./task-mutations.js", import.meta.url));
-const taskCaptureFile = Bun.file(new URL("./task-capture.js", import.meta.url));
-const taskAttachmentsFile = Bun.file(new URL("./task-attachments.js", import.meta.url));
-const markdownFile = Bun.file(new URL("./markdown.js", import.meta.url));
-const syncCoordinatorFile = Bun.file(new URL("./sync-coordinator.js", import.meta.url));
-const syncTokenFile = Bun.file(new URL("./sync-token.js", import.meta.url));
-const syncRuntimeFile = Bun.file(new URL("./sync-runtime.js", import.meta.url));
-const crossTabLockFile = Bun.file(new URL("./cross-tab-lock.js", import.meta.url));
-const fractionalIndexingFile = Bun.file(new URL("../node_modules/fractional-indexing/src/index.js", import.meta.url));
+const scriptModules = new Map([
+  ["/src/task-view.js", { file: Bun.file(new URL("./task-view.js", import.meta.url)), noStore: true }],
+  ["/src/task-action-gate.js", { file: Bun.file(new URL("./task-action-gate.js", import.meta.url)), noStore: true }],
+  ["/src/task-mutations.js", { file: Bun.file(new URL("./task-mutations.js", import.meta.url)), noStore: true }],
+  ["/src/task-capture.js", { file: Bun.file(new URL("./task-capture.js", import.meta.url)), noStore: true }],
+  ["/src/task-attachments.js", { file: Bun.file(new URL("./task-attachments.js", import.meta.url)), noStore: true }],
+  ["/src/markdown.js", { file: Bun.file(new URL("./markdown.js", import.meta.url)), noStore: true }],
+  ["/src/sync-coordinator.js", { file: Bun.file(new URL("./sync-coordinator.js", import.meta.url)), noStore: true }],
+  ["/src/sync-token.js", { file: Bun.file(new URL("./sync-token.js", import.meta.url)), noStore: true }],
+  ["/src/sync-runtime.js", { file: Bun.file(new URL("./sync-runtime.js", import.meta.url)), noStore: true }],
+  ["/src/cross-tab-lock.js", { file: Bun.file(new URL("./cross-tab-lock.js", import.meta.url)), noStore: true }],
+  ["/src/fractional-indexing.js", { file: Bun.file(new URL("../node_modules/fractional-indexing/src/index.js", import.meta.url)), noStore: false }]
+]);
 
 function isSyncRequest(value: unknown): value is TodoistSyncRequest {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
@@ -164,6 +166,35 @@ function errorResponse(message: string, status: number) {
   return Response.json({ error: message }, { status });
 }
 
+async function readJsonBody(request: Request): Promise<{ ok: true; body: unknown } | { ok: false; response: Response }> {
+  try {
+    return { ok: true, body: await request.json() };
+  } catch {
+    return { ok: false, response: errorResponse("Request body must be valid JSON", 400) };
+  }
+}
+
+function decodePathId(raw: string, label: string): { ok: true; id: string } | { ok: false; response: Response } {
+  try {
+    const id = decodeURIComponent(raw);
+    if (id) return { ok: true, id };
+  } catch {}
+  return { ok: false, response: errorResponse(`Invalid ${label} id`, 400) };
+}
+
+function todoistErrorResponse(error: unknown, fallbackMessage: string): Response {
+  if (error instanceof CompletionRecoveryError) {
+    return Response.json({ error: error.message, recovery_pending: error.recoveryPending }, { status: 502 });
+  }
+  if (error instanceof TodoistCommandError) {
+    return Response.json({ error: error.message, command_rejected: true, details: error.details }, { status: 422 });
+  }
+  if (error instanceof TodoistApiError) {
+    return Response.json({ error: "Todoist API request failed", status: error.status, details: error.payload }, { status: 502 });
+  }
+  return errorResponse(fallbackMessage, 502);
+}
+
 function isCredentialFreeHttpsUrl(value: URL): boolean {
   return value.protocol === "https:" && value.port === "" && value.username === "" && value.password === "";
 }
@@ -233,13 +264,12 @@ function isWildcardHost(value: string): boolean {
 
 function isLoopbackHostname(value: string): boolean {
   const host = normalizeHostName(value);
-  return host === "localhost" || host === "::1" || host === "127.0.0.1" || host.startsWith("127.");
+  return host === "localhost" || host === "::1" || host.startsWith("127.");
 }
 
 function isLoopbackAddress(value: string | null): boolean {
   if (!value) return false;
-  const host = normalizeHostName(value);
-  return host === "localhost" || host === "::1" || host === "127.0.0.1" || host.startsWith("127.") || host.startsWith("::ffff:127.");
+  return isLoopbackHostname(value) || normalizeHostName(value).startsWith("::ffff:127.");
 }
 
 function forwardedOriginForRequest(request: Request, clientAddress: string | null, enabled: boolean, allowedHosts: Set<string>): ForwardedOrigin {
@@ -247,7 +277,7 @@ function forwardedOriginForRequest(request: Request, clientAddress: string | nul
   const forwardedProto = request.headers.get("x-forwarded-proto");
   const present = enabled && isLoopbackAddress(clientAddress) && (forwardedHost !== null || forwardedProto !== null);
   if (!present) return { present: false, origin: null, allowed: false };
-  if (!forwardedHost || forwardedHost.includes(",") || forwardedProto !== "https" || forwardedProto.includes(",")) {
+  if (!forwardedHost || forwardedHost.includes(",") || forwardedProto !== "https") {
     return { present: true, origin: null, allowed: false };
   }
   try {
@@ -327,6 +357,18 @@ export function createServer(options: KeydoServerOptions = {}) {
     } };
   }
 
+  async function withOrderLock(request: Request, fallbackMessage: string, run: () => Promise<Response>): Promise<Response> {
+    const lockUse = holdOrderLockForRequest(request);
+    if (lockUse.response) return lockUse.response;
+    try {
+      return await run();
+    } catch (error) {
+      return todoistErrorResponse(error, fallbackMessage);
+    } finally {
+      lockUse.release?.();
+    }
+  }
+
   servingServer = Bun.serve({
     hostname,
     port,
@@ -404,122 +446,14 @@ export function createServer(options: KeydoServerOptions = {}) {
         return Response.json({ todoist: { configured: Boolean(todoist) } });
       }
 
-      if (url.pathname === "/src/task-view.js") {
+      const scriptModule = scriptModules.get(url.pathname);
+      if (scriptModule) {
         if (request.method !== "GET") return errorResponse("Method not allowed", 405);
-        return new Response(taskViewFile, {
+        return new Response(scriptModule.file, {
           headers: {
             "Content-Type": "text/javascript; charset=utf-8",
             "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "no-store"
-          }
-        });
-      }
-
-      if (url.pathname === "/src/task-action-gate.js") {
-        if (request.method !== "GET") return errorResponse("Method not allowed", 405);
-        return new Response(taskActionGateFile, {
-          headers: {
-            "Content-Type": "text/javascript; charset=utf-8",
-            "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "no-store"
-          }
-        });
-      }
-
-      if (url.pathname === "/src/task-mutations.js") {
-        if (request.method !== "GET") return errorResponse("Method not allowed", 405);
-        return new Response(taskMutationsFile, {
-          headers: {
-            "Content-Type": "text/javascript; charset=utf-8",
-            "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "no-store"
-          }
-        });
-      }
-
-      if (url.pathname === "/src/task-capture.js") {
-        if (request.method !== "GET") return errorResponse("Method not allowed", 405);
-        return new Response(taskCaptureFile, {
-          headers: {
-            "Content-Type": "text/javascript; charset=utf-8",
-            "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "no-store"
-          }
-        });
-      }
-
-      if (url.pathname === "/src/task-attachments.js") {
-        if (request.method !== "GET") return errorResponse("Method not allowed", 405);
-        return new Response(taskAttachmentsFile, {
-          headers: {
-            "Content-Type": "text/javascript; charset=utf-8",
-            "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "no-store"
-          }
-        });
-      }
-
-      if (url.pathname === "/src/markdown.js") {
-        if (request.method !== "GET") return errorResponse("Method not allowed", 405);
-        return new Response(markdownFile, {
-          headers: {
-            "Content-Type": "text/javascript; charset=utf-8",
-            "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "no-store"
-          }
-        });
-      }
-
-      if (url.pathname === "/src/sync-coordinator.js") {
-        if (request.method !== "GET") return errorResponse("Method not allowed", 405);
-        return new Response(syncCoordinatorFile, {
-          headers: {
-            "Content-Type": "text/javascript; charset=utf-8",
-            "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "no-store"
-          }
-        });
-      }
-
-      if (url.pathname === "/src/sync-token.js") {
-        if (request.method !== "GET") return errorResponse("Method not allowed", 405);
-        return new Response(syncTokenFile, {
-          headers: {
-            "Content-Type": "text/javascript; charset=utf-8",
-            "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "no-store"
-          }
-        });
-      }
-
-      if (url.pathname === "/src/sync-runtime.js") {
-        if (request.method !== "GET") return errorResponse("Method not allowed", 405);
-        return new Response(syncRuntimeFile, {
-          headers: {
-            "Content-Type": "text/javascript; charset=utf-8",
-            "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "no-store"
-          }
-        });
-      }
-
-      if (url.pathname === "/src/cross-tab-lock.js") {
-        if (request.method !== "GET") return errorResponse("Method not allowed", 405);
-        return new Response(crossTabLockFile, {
-          headers: {
-            "Content-Type": "text/javascript; charset=utf-8",
-            "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "no-store"
-          }
-        });
-      }
-
-      if (url.pathname === "/src/fractional-indexing.js") {
-        if (request.method !== "GET") return errorResponse("Method not allowed", 405);
-        return new Response(fractionalIndexingFile, {
-          headers: {
-            "Content-Type": "text/javascript; charset=utf-8",
-            "X-Content-Type-Options": "nosniff"
+            ...(scriptModule.noStore ? { "Cache-Control": "no-store" } : {})
           }
         });
       }
@@ -527,30 +461,13 @@ export function createServer(options: KeydoServerOptions = {}) {
       if (url.pathname === "/api/todoist/sync") {
         if (request.method !== "POST") return errorResponse("Method not allowed", 405);
         if (!todoist) return errorResponse("Todoist is not configured", 503);
-
-        let body: unknown;
-        try {
-          body = await request.json();
-        } catch {
-          return errorResponse("Request body must be valid JSON", 400);
-        }
-
-        if (!isSyncRequest(body)) return errorResponse("Invalid Todoist Sync request", 400);
-
-        const lockUse = holdOrderLockForRequest(request);
-        if (lockUse.response) return lockUse.response;
-        try {
-          return Response.json(syncResponseForBrowser(await todoist.sync(body)), {
-            headers: { "Cache-Control": "no-store" }
-          });
-        } catch (error) {
-          if (error instanceof TodoistApiError) {
-            return Response.json({ error: "Todoist API request failed", status: error.status, details: error.payload }, { status: 502 });
-          }
-          return errorResponse("Todoist Sync failed", 502);
-        } finally {
-          lockUse.release?.();
-        }
+        const parsed = await readJsonBody(request);
+        if (!parsed.ok) return parsed.response;
+        if (!isSyncRequest(parsed.body)) return errorResponse("Invalid Todoist Sync request", 400);
+        const syncBody = parsed.body;
+        return withOrderLock(request, "Todoist Sync failed", async () =>
+          Response.json(syncResponseForBrowser(await todoist.sync(syncBody)), { headers: { "Cache-Control": "no-store" } })
+        );
       }
 
       if (url.pathname === "/api/todoist/completed") {
@@ -567,22 +484,16 @@ export function createServer(options: KeydoServerOptions = {}) {
             headers: { "Cache-Control": "no-store" }
           });
         } catch (error) {
-          if (error instanceof TodoistApiError) {
-            return Response.json({ error: "Todoist API request failed", status: error.status, details: error.payload }, { status: 502 });
-          }
-          return errorResponse("Completed tasks could not be loaded", 502);
+          return todoistErrorResponse(error, "Completed tasks could not be loaded");
         }
       }
 
       if (url.pathname === "/api/todoist/tasks/quick") {
         if (request.method !== "POST") return errorResponse("Method not allowed", 405);
         if (!todoist) return errorResponse("Todoist is not configured", 503);
-        let body: unknown;
-        try {
-          body = await request.json();
-        } catch {
-          return errorResponse("Request body must be valid JSON", 400);
-        }
+        const parsed = await readJsonBody(request);
+        if (!parsed.ok) return parsed.response;
+        const body = parsed.body;
         if (!body || typeof body !== "object" || Array.isArray(body)
           || Object.keys(body).some(key => key !== "text")
           || typeof (body as { text?: unknown }).text !== "string"
@@ -590,102 +501,49 @@ export function createServer(options: KeydoServerOptions = {}) {
           || (body as { text: string }).text.length > 1000) {
           return errorResponse("Quick Add text must be 1 to 1000 characters", 400);
         }
-        const lockUse = holdOrderLockForRequest(request);
-        if (lockUse.response) return lockUse.response;
-        try {
-          return Response.json(await todoist.quickAddTask((body as { text: string }).text.trim()));
-        } catch (error) {
-          if (error instanceof TodoistApiError) {
-            return Response.json({ error: "Todoist API request failed", status: error.status, details: error.payload }, { status: 502 });
-          }
-          return errorResponse("Todoist Quick Add failed", 502);
-        } finally {
-          lockUse.release?.();
-        }
+        const text = (body as { text: string }).text.trim();
+        return withOrderLock(request, "Todoist Quick Add failed", async () =>
+          Response.json(await todoist.quickAddTask(text))
+        );
       }
 
       if (url.pathname === "/api/todoist/tasks") {
         if (request.method !== "POST") return errorResponse("Method not allowed", 405);
         if (!todoist) return errorResponse("Todoist is not configured", 503);
-
-        let body: unknown;
-        try {
-          body = await request.json();
-        } catch {
-          return errorResponse("Request body must be valid JSON", 400);
-        }
-
-        if (!isCreateTask(body)) return errorResponse("A task content is required", 400);
-
-        const lockUse = holdOrderLockForRequest(request);
-        if (lockUse.response) return lockUse.response;
-        try {
-          return Response.json(await todoist.createTask(body, body.command_uuid, body.temp_id, body.sync_token ?? "*"));
-        } catch (error) {
-          if (error instanceof TodoistCommandError) {
-            return Response.json({ error: error.message, command_rejected: true, details: error.details }, { status: 422 });
-          }
-          if (error instanceof TodoistApiError) {
-            return Response.json({ error: "Todoist API request failed", status: error.status, details: error.payload }, { status: 502 });
-          }
-          return errorResponse("Todoist task creation failed", 502);
-        } finally {
-          lockUse.release?.();
-        }
+        const parsed = await readJsonBody(request);
+        if (!parsed.ok) return parsed.response;
+        if (!isCreateTask(parsed.body)) return errorResponse("A task content is required", 400);
+        const body = parsed.body;
+        return withOrderLock(request, "Todoist task creation failed", async () =>
+          Response.json(await todoist.createTask(body, body.command_uuid, body.temp_id, body.sync_token ?? "*"))
+        );
       }
 
       if (url.pathname === "/api/todoist/task-order") {
         if (request.method !== "POST") return errorResponse("Method not allowed", 405);
         if (!todoist) return errorResponse("Todoist is not configured", 503);
-        let body: unknown;
-        try {
-          body = await request.json();
-        } catch {
-          return errorResponse("Request body must be valid JSON", 400);
-        }
-        if (!isTaskOrderUpdates(body)) return errorResponse("Invalid task order updates", 400);
-        const lockUse = holdOrderLockForRequest(request);
-        if (lockUse.response) return lockUse.response;
-        try {
+        const parsed = await readJsonBody(request);
+        if (!parsed.ok) return parsed.response;
+        if (!isTaskOrderUpdates(parsed.body)) return errorResponse("Invalid task order updates", 400);
+        const body = parsed.body;
+        return withOrderLock(request, "Todoist task ordering failed", async () => {
           const result = await todoist.updateTaskOrders(body.updates.map(update => ({ id: update.id, orderKey: update.order_key })), body.sync_token ?? "*");
           return Response.json({ ...result, ok: true });
-        } catch (error) {
-          if (error instanceof TodoistCommandError) {
-            return Response.json({ error: error.message, command_rejected: true, details: error.details }, { status: 422 });
-          }
-          if (error instanceof TodoistApiError) {
-            return Response.json({ error: "Todoist API request failed", status: error.status, details: error.payload }, { status: 502 });
-          }
-          return errorResponse("Todoist task ordering failed", 502);
-        } finally {
-          lockUse.release?.();
-        }
+        });
       }
 
       const taskMutationMatch = url.pathname.match(/^\/api\/todoist\/tasks\/([^/]+)$/);
       if (taskMutationMatch) {
         if (request.method !== "POST") return errorResponse("Method not allowed", 405);
         if (!todoist) return errorResponse("Todoist is not configured", 503);
-
-        let body: unknown;
-        try {
-          body = await request.json();
-        } catch {
-          return errorResponse("Request body must be valid JSON", 400);
-        }
-
-        if (!isTaskMutation(body)) return errorResponse("Invalid Todoist task mutation", 400);
-        let taskId: string;
-        try {
-          taskId = decodeURIComponent(taskMutationMatch[1]);
-        } catch {
-          return errorResponse("Invalid task id", 400);
-        }
-        if (!taskId) return errorResponse("Invalid task id", 400);
-
-        const lockUse = holdOrderLockForRequest(request);
-        if (lockUse.response) return lockUse.response;
-        try {
+        const parsed = await readJsonBody(request);
+        if (!parsed.ok) return parsed.response;
+        if (!isTaskMutation(parsed.body)) return errorResponse("Invalid Todoist task mutation", 400);
+        const decoded = decodePathId(taskMutationMatch[1], "task");
+        if (!decoded.ok) return decoded.response;
+        const body = parsed.body;
+        const taskId = decoded.id;
+        return withOrderLock(request, "Todoist task mutation failed", async () => {
           if (body.action === "reorder") {
             const result = await todoist.updateTaskOrder(taskId, body.order_key ?? "", body.sync_token ?? "*");
             return Response.json({ ...result, ok: true });
@@ -697,34 +555,16 @@ export function createServer(options: KeydoServerOptions = {}) {
           if (body.action === "reschedule") await todoist.rescheduleTask(taskId, body.due!);
           if (body.action === "move") await todoist.moveTask(taskId, body.destination ?? {});
           return Response.json({ ok: true });
-        } catch (error) {
-          if (error instanceof CompletionRecoveryError) {
-            return Response.json({ error: error.message, recovery_pending: error.recoveryPending }, { status: 502 });
-          }
-          if (error instanceof TodoistCommandError) {
-            return Response.json({ error: error.message, command_rejected: true, details: error.details }, { status: 422 });
-          }
-          if (error instanceof TodoistApiError) {
-            return Response.json({ error: "Todoist API request failed", status: error.status, details: error.payload }, { status: 502 });
-          }
-          return errorResponse("Todoist task mutation failed", 502);
-        } finally {
-          lockUse.release?.();
-        }
+        });
       }
 
       const attachmentMatch = url.pathname.match(/^\/api\/todoist\/tasks\/([^/]+)\/attachments$/);
       if (attachmentMatch) {
         if (request.method !== "POST") return errorResponse("Method not allowed", 405);
         if (!todoist) return errorResponse("Todoist is not configured", 503);
-
-        let taskId: string;
-        try {
-          taskId = decodeURIComponent(attachmentMatch[1]);
-        } catch {
-          return errorResponse("Invalid task id", 400);
-        }
-        if (!taskId) return errorResponse("Invalid task id", 400);
+        const decoded = decodePathId(attachmentMatch[1], "task");
+        if (!decoded.ok) return decoded.response;
+        const taskId = decoded.id;
 
         let form: FormData;
         try {
@@ -741,9 +581,7 @@ export function createServer(options: KeydoServerOptions = {}) {
         if (!hasRasterImageSignature(imageType, await file.arrayBuffer())) return errorResponse("Image content does not match its file type", 400);
 
         const content = form.get("content");
-        const lockUse = holdOrderLockForRequest(request);
-        if (lockUse.response) return lockUse.response;
-        try {
+        return withOrderLock(request, "Todoist attachment upload failed", async () => {
           const upload = await todoist.uploadFile(file, file.name || "pasted-screenshot.png");
           const comment = await todoist.createComment({
             task_id: taskId,
@@ -759,42 +597,19 @@ export function createServer(options: KeydoServerOptions = {}) {
             comment,
             attachment: { name: upload.file_name, type: upload.file_type, url: upload.file_url, commentId: comment.id }
           });
-        } catch (error) {
-          if (error instanceof TodoistApiError) {
-            return Response.json({ error: "Todoist API request failed", status: error.status, details: error.payload }, { status: 502 });
-          }
-          return errorResponse("Todoist attachment upload failed", 502);
-        } finally {
-          lockUse.release?.();
-        }
+        });
       }
 
       const commentMatch = url.pathname.match(/^\/api\/todoist\/comments\/([^/]+)$/);
       if (commentMatch) {
         if (request.method !== "DELETE") return errorResponse("Method not allowed", 405);
         if (!todoist) return errorResponse("Todoist is not configured", 503);
-
-        let commentId: string;
-        try {
-          commentId = decodeURIComponent(commentMatch[1]);
-        } catch {
-          return errorResponse("Invalid comment id", 400);
-        }
-        if (!commentId) return errorResponse("Invalid comment id", 400);
-
-        const lockUse = holdOrderLockForRequest(request);
-        if (lockUse.response) return lockUse.response;
-        try {
-          await todoist.deleteComment(commentId);
+        const decoded = decodePathId(commentMatch[1], "comment");
+        if (!decoded.ok) return decoded.response;
+        return withOrderLock(request, "Todoist comment deletion failed", async () => {
+          await todoist.deleteComment(decoded.id);
           return Response.json({ ok: true });
-        } catch (error) {
-          if (error instanceof TodoistApiError) {
-            return Response.json({ error: "Todoist API request failed", status: error.status, details: error.payload }, { status: 502 });
-          }
-          return errorResponse("Todoist comment deletion failed", 502);
-        } finally {
-          lockUse.release?.();
-        }
+        });
       }
 
       if (url.pathname === "/api/todoist/files") {
@@ -859,10 +674,7 @@ export function createServer(options: KeydoServerOptions = {}) {
               "Cross-Origin-Resource-Policy": "same-origin"
             }
           });
-        } catch (error) {
-          if (error instanceof TodoistApiError) {
-            return Response.json({ error: "Todoist API request failed", status: error.status, details: error.payload }, { status: 502 });
-          }
+        } catch {
           return errorResponse("Todoist file request failed", 502);
         }
       }

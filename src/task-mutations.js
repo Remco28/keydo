@@ -198,23 +198,28 @@ export function restoreMissingTasks(tasks, removedEntries) {
   return tasks;
 }
 
-export function applyProjectTaskMove(tasks, taskId, projectId, projectName, projectOrderKey = null, projectChildOrder = null, projectOrderParentId = null) {
-  const movedRoot = tasks.find(task => task.id === taskId);
-  if (!movedRoot) return tasks;
+function collectSubtreeIds(tasks, rootId) {
   const childrenByParent = new Map();
   for (const task of tasks) {
     if (!task.parentId) continue;
     if (!childrenByParent.has(task.parentId)) childrenByParent.set(task.parentId, []);
     childrenByParent.get(task.parentId).push(task.id);
   }
-  const movedIds = new Set();
-  const pending = [taskId];
+  const ids = new Set();
+  const pending = [rootId];
   while (pending.length) {
     const currentId = pending.pop();
-    if (movedIds.has(currentId)) continue;
-    movedIds.add(currentId);
+    if (ids.has(currentId)) continue;
+    ids.add(currentId);
     for (const childId of childrenByParent.get(currentId) ?? []) pending.push(childId);
   }
+  return ids;
+}
+
+export function applyProjectTaskMove(tasks, taskId, projectId, projectName, projectOrderKey = null, projectChildOrder = null, projectOrderParentId = null) {
+  const movedRoot = tasks.find(task => task.id === taskId);
+  if (!movedRoot) return tasks;
+  const movedIds = collectSubtreeIds(tasks, taskId);
   for (const task of tasks) {
     if (!movedIds.has(task.id)) continue;
     task.project = projectName;
@@ -237,22 +242,7 @@ export function applyTaskHierarchyMove(tasks, taskId, parentId) {
   if (!movedTask) return tasks;
   const destination = parentId == null ? null : tasks.find(task => task.id === parentId);
   if (destination) {
-    const childrenByParent = new Map();
-    for (const task of tasks) {
-      if (!task.parentId) continue;
-      if (!childrenByParent.has(task.parentId)) childrenByParent.set(task.parentId, []);
-      childrenByParent.get(task.parentId).push(task.id);
-    }
-    const subtreeIds = new Set([taskId]);
-    const pending = [taskId];
-    while (pending.length) {
-      const currentId = pending.pop();
-      for (const childId of childrenByParent.get(currentId) ?? []) {
-        if (subtreeIds.has(childId)) continue;
-        subtreeIds.add(childId);
-        pending.push(childId);
-      }
-    }
+    const subtreeIds = collectSubtreeIds(tasks, taskId);
     for (const task of tasks) {
       if (!subtreeIds.has(task.id)) continue;
       const projectChanged = (task.projectId ?? null) !== (destination.projectId ?? null);

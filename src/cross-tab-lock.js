@@ -30,7 +30,6 @@ export async function withCrossTabOrderLock(operation, locks = globalThis.naviga
       return withServer();
     });
   } catch (error) {
-    clearTimeout(acquisitionTimer);
     // A present API can still reject lock acquisition (for example when the
     // storage bucket is unavailable). Preserve the existing operation in that
     // case, but never replay an operation that already started and failed.

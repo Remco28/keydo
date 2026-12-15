@@ -92,17 +92,6 @@ function hasUsableChildOrders(siblings) {
     && new Set(siblings.map(task => task.childOrder)).size === siblings.length;
 }
 
-export function isHiddenByCollapse(task, parentById, collapsedIds, visibleIds) {
-  let parentId = task.parentId;
-  const seen = new Set();
-  while (parentId && !seen.has(parentId)) {
-    if (collapsedIds.has(parentId) && visibleIds.has(parentId)) return true;
-    seen.add(parentId);
-    parentId = parentById.get(parentId)?.parentId;
-  }
-  return false;
-}
-
 export function taskDepth(task, parentById, visibleIds) {
   let depth = 0;
   let parentId = task.parentId;
@@ -356,7 +345,7 @@ export function orderTaskTree(items) {
   return ordered;
 }
 
-export function orderTasksByDayOrder(items) {
+function partitionTaskTree(items) {
   const originalIndex = new Map(items.map((task, index) => [task.id, index]));
   const taskById = new Map(items.map(task => [task.id, task]));
   const children = new Map();
@@ -369,6 +358,11 @@ export function orderTasksByDayOrder(items) {
     if (!children.has(task.parentId)) children.set(task.parentId, []);
     children.get(task.parentId).push(task);
   }
+  return { originalIndex, roots, children };
+}
+
+export function orderTasksByDayOrder(items) {
+  const { originalIndex, roots, children } = partitionTaskTree(items);
 
   function sortByDayOrder(group) {
     return group.sort((a, b) => {
@@ -452,18 +446,7 @@ function compareDue(a, b) {
 // Ties fall back to the order the list arrived in, which is the view's default.
 export function sortVisibleTasks(items, sortKey = "default", reverse = false) {
   if (!TASK_SORT_KEYS.includes(sortKey) || (sortKey === "default" && !reverse)) return items;
-  const originalIndex = new Map(items.map((task, index) => [task.id, index]));
-  const taskById = new Map(items.map(task => [task.id, task]));
-  const children = new Map();
-  const roots = [];
-  for (const task of items) {
-    if (task.parentId == null || !taskById.has(task.parentId)) {
-      roots.push(task);
-      continue;
-    }
-    if (!children.has(task.parentId)) children.set(task.parentId, []);
-    children.get(task.parentId).push(task);
-  }
+  const { originalIndex, roots, children } = partitionTaskTree(items);
 
   const direction = reverse ? -1 : 1;
   function primary(a, b) {
@@ -503,10 +486,18 @@ export function sortVisibleTasks(items, sortKey = "default", reverse = false) {
 export function dueDateKeyForRelativeLabel(label, now = new Date(), timeZone) {
   if (label !== "Today" && label !== "Tomorrow") return null;
   const today = localIsoDate(now, timeZone);
-  if (label === "Today") return today;
-  const tomorrow = new Date(`${today}T12:00:00Z`);
-  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
-  return tomorrow.toISOString().slice(0, 10);
+  return label === "Today" ? today : shiftDay(today, 1);
+}
+
+function formatIsoDateInZone(date, timeZone) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    ...(timeZone ? { timeZone } : {})
+  }).formatToParts(date);
+  const fields = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return `${fields.year}-${fields.month}-${fields.day}`;
 }
 
 // Todoist represents fixed-timezone due datetimes as UTC timestamps, while
@@ -521,25 +512,13 @@ export function todoistDueDateKey(due, timeZone) {
 
   const instant = new Date(value);
   if (Number.isNaN(instant.getTime())) return datePart;
-  const options = {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    ...(timeZone ? { timeZone } : {})
-  };
-  const parts = new Intl.DateTimeFormat("en-CA", options).formatToParts(instant);
-  const fields = Object.fromEntries(parts.map(part => [part.type, part.value]));
-  return `${fields.year}-${fields.month}-${fields.day}`;
+  return formatIsoDateInZone(instant, timeZone);
 }
 
 function localIsoDate(date, timeZone) {
   if (timeZone) {
     try {
-      const parts = new Intl.DateTimeFormat("en-CA", {
-        year: "numeric", month: "2-digit", day: "2-digit", timeZone
-      }).formatToParts(date);
-      const fields = Object.fromEntries(parts.map(part => [part.type, part.value]));
-      return `${fields.year}-${fields.month}-${fields.day}`;
+      return formatIsoDateInZone(date, timeZone);
     } catch {
       // Invalid or unavailable account zone falls back to the device zone.
     }

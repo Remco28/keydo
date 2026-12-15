@@ -34,13 +34,6 @@ export function selectionAfterRemoval(previousIds: string[], selectedId: string 
 
 export function selectionIndexAfterMove(items: TaskViewTask[], selectedId: string | null, delta: number): number;
 
-export function isHiddenByCollapse(
-  task: TaskViewTask,
-  parentById: Map<string, TaskViewTask>,
-  collapsedIds: Set<string>,
-  visibleIds: Set<string>
-): boolean;
-
 export function taskDepth(
   task: TaskViewTask,
   parentById: Map<string, TaskViewTask>,
@@ -129,7 +122,7 @@ export function taskRootsForDeletedSections<T extends TaskViewTask & { sectionId
 
 export function taskParentOverridesForDelta<T extends TaskViewTask & { projectId?: string | null }>(
   items: T[],
-  deltas: Array<{ id?: string; is_deleted?: boolean; parent_id?: string | null; project_id?: string | null }>,
+  deltas: Array<{ id?: string; is_deleted?: boolean; parent_id?: string | null; project_id?: string | null; section_id?: string | null }>,
   defaultProjectId?: string | null
 ): Map<string, string | null>;
 
@@ -152,7 +145,7 @@ export function taskOutdentDestination(
 ): { parent_id: string } | { section_id: string } | { project_id: string } | null;
 
 export function selectedTaskRoots(
-  items: TaskViewTask[],
+  items: Array<TaskViewTask & { completed?: boolean; recurring?: boolean }>,
   selectedIds: Set<string>,
   activeOnly?: boolean,
   preserveRecurringDescendants?: boolean
